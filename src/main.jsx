@@ -369,23 +369,42 @@ function printDocument(doc){
   ${isInvoice?`<div class="subhead">Payments</div><table class="payments"><thead><tr><th>Date</th><th>Method</th><th>Amount</th></tr></thead><tbody>${payments||'<tr><td colspan="3" class="center">No payment received</td></tr>'}</tbody></table><table class="summary"><tr><td>Total Paid</td><td>${moneyBD(totalPaid)}</td></tr><tr><td>Due</td><td>${moneyBD(doc.due??Math.max(0,net-totalPaid))}</td></tr><tr><td>Other Due</td><td>${moneyBD(doc.other_due)}</td></tr><tr><td><b>Total Current Due</b></td><td><b>${moneyBD(currentDue)}</b></td></tr></table>`:''}
   <div class="words">In Words: ${htmlSafe(numberToWordsBD(net))} Taka Only.</div>${doc.notes?`<div class="notes"><b>Note:</b> ${htmlSafe(doc.notes)}</div>`:''}${paidStamp}
   </body></html>`;
-  // Print inside a same-page hidden iframe; this avoids popup blockers entirely.
-  const oldFrame=document.getElementById('billing-print-frame');if(oldFrame)oldFrame.remove();
-  const frame=document.createElement('iframe');frame.id='billing-print-frame';frame.setAttribute('aria-hidden','true');
-  frame.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden;';
+  // Render the existing invoice/quotation HTML in an off-screen frame, then download it as PDF.
+  // The PDF library is loaded on demand from a CDN, so no local npm install is required.
+  const oldFrame=document.getElementById('billing-pdf-frame');if(oldFrame)oldFrame.remove();
+  const frame=document.createElement('iframe');frame.id='billing-pdf-frame';frame.setAttribute('aria-hidden','true');
+  frame.style.cssText='position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0;opacity:0;pointer-events:none;';
   document.body.appendChild(frame);
   const frameDoc=frame.contentDocument||frame.contentWindow.document;
   frameDoc.open();frameDoc.write(html);frameDoc.close();
-  // Explicitly set the iframe title as well; Chrome uses it as the default Save as PDF filename.
-  frameDoc.title=fileBaseName;
-  let printStarted=false;
-  const doPrint=()=>{if(printStarted)return;printStarted=true;const win=frame.contentWindow;if(!win)return;const imgs=Array.from(frameDoc.images);Promise.all(imgs.map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.onload=resolve;img.onerror=resolve}))).then(()=>{setTimeout(()=>{win.focus();win.print();},250)});};
-  frame.onload=doPrint;
-  // Some browsers fire the iframe load before the handler is attached.
-  if(frameDoc.readyState==='complete')doPrint();
-  const cleanup=()=>{setTimeout(()=>{if(frame.isConnected)frame.remove()},1200)};
-  frame.contentWindow.addEventListener('afterprint',cleanup,{once:true});
-  setTimeout(cleanup,120000);
+  const loadPdfLibrary=()=>new Promise((resolve,reject)=>{
+    if(window.html2pdf){resolve(window.html2pdf);return;}
+    const existing=document.querySelector('script[data-html2pdf-loader="true"]');
+    if(existing){existing.addEventListener('load',()=>window.html2pdf?resolve(window.html2pdf):reject(new Error('PDF library failed to initialize.')),{once:true});existing.addEventListener('error',()=>reject(new Error('Could not load PDF download library.')),{once:true});return;}
+    const script=document.createElement('script');script.src='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.3/html2pdf.bundle.min.js';script.async=true;script.dataset.html2pdfLoader='true';
+    script.onload=()=>window.html2pdf?resolve(window.html2pdf):reject(new Error('PDF library failed to initialize.'));
+    script.onerror=()=>reject(new Error('Could not load PDF download library. Please check your internet connection and try again.'));
+    document.head.appendChild(script);
+  });
+  const cleanup=()=>{if(frame.isConnected)frame.remove()};
+  loadPdfLibrary().then(async html2pdf=>{
+    const imgs=Array.from(frameDoc.images);
+    await Promise.all(imgs.map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.onload=resolve;img.onerror=resolve})));
+    if(frameDoc.fonts?.ready)await frameDoc.fonts.ready;
+    await new Promise(resolve=>setTimeout(resolve,180));
+    const page=frameDoc.body;
+    await html2pdf().set({
+      margin:[13,12,22,12],
+      filename:`${fileBaseName}.pdf`,
+      image:{type:'jpeg',quality:0.98},
+      html2canvas:{scale:2,useCORS:true,allowTaint:false,backgroundColor:'#ffffff',windowWidth:794,logging:false},
+      jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},
+      pagebreak:{mode:['css','legacy']}
+    }).from(page).save();
+  }).catch(error=>{
+    console.error('Invoice/quotation PDF download failed:',error);
+    window.alert(error?.message||'PDF download failed. Please try again.');
+  }).finally(()=>setTimeout(cleanup,500));
  }
  function openNew(type){resetForm();setDocType(type);setShowForm(true)}
  return <div className="billing-page"><div className="billing-toolbar"><div><h2>Quotation & Invoice Management</h2><p>Create branded quotations and invoices for all three companies.</p></div>{canCreate&&<div className="billing-actions"><button className="outline" onClick={()=>openNew('quotation')}>+ New Quotation</button><button className="primary" onClick={()=>openNew('invoice')}>+ New Invoice</button></div>}</div>
