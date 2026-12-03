@@ -1424,3 +1424,110 @@ footer{margin-top:auto;position:static!important;flex:none}
  .sidebar .sidebar-bottom{margin-top:12px}
 }
 
+
+/* Page-level footer: retain it at the bottom of the workspace layout.
+   It follows long page content naturally and never overlays the content. */
+html, body, #root {
+  min-height: 100%;
+}
+.app {
+  min-height: 100vh;
+  min-height: 100dvh;
+  align-items: stretch;
+}
+.app > .main {
+  min-height: 100vh;
+  min-height: 100dvh;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+}
+.app > .main > .content {
+  flex: 1 0 auto;
+  min-height: 0;
+}
+.app > .main > footer {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  margin-top: auto !important;
+  position: static !important;
+  inset: auto !important;
+}
+
+/* Desktop login: fit the complete login screen into the viewport.
+   Keep the login footer visible; reduce excess vertical spacing that caused
+   an unnecessary browser scrollbar on normal desktop heights. */
+@media (min-width: 701px) {
+  .login-shell {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow: hidden;
+    align-items: stretch;
+  }
+  .login-art {
+    min-height: 0;
+    padding: clamp(24px, 5vw, 76px);
+  }
+  .login-panel {
+    height: 100%;
+    min-height: 0;
+    padding: clamp(16px, 2.8vh, 34px) clamp(26px, 4vw, 55px);
+    justify-content: center;
+    overflow: hidden;
+  }
+  .login-logo {
+    margin-bottom: clamp(12px, 2vh, 24px);
+  }
+  .welcome {
+    margin: clamp(20px, 3.8vh, 42px) 0 clamp(14px, 2.5vh, 24px);
+  }
+  .login-foot {
+    margin-top: clamp(14px, 2.5vh, 26px);
+  }
+  .login-page-footer {
+    margin-top: auto;
+    padding-top: clamp(10px, 1.8vh, 18px);
+  }
+}
+
+/* Short desktop/laptop viewports: tighten login spacing a little more. */
+@media (min-width: 701px) and (max-height: 760px) {
+  .login-panel {
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+  .login-logo {
+    margin-bottom: 8px;
+  }
+  .login-brand {
+    max-height: 68px;
+  }
+  .welcome {
+    margin: 14px 0 12px;
+  }
+  .welcome h2 {
+    margin: 7px 0;
+    font-size: 25px;
+  }
+  .login-form {
+    gap: 7px;
+  }
+  .login-form input {
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+  .login-foot {
+    margin-top: 10px;
+  }
+  .login-page-footer {
+    padding-top: 8px;
+    gap: 4px;
+  }
+}
+
