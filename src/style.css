@@ -1747,3 +1747,98 @@ html, body, #root {
   }
 }
 
+
+/* Project Overview: brand-colored semi-doughnut gauge inspired by the supplied reference.
+   Scope is intentionally limited to the Project Overview chart only. */
+.analytics-panel .donut-layout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 2px;
+  min-height: 0;
+}
+.analytics-panel .project-donut-gauge {
+  position: relative;
+  width: min(100%, 360px);
+  height: 190px;
+  flex: 0 0 190px;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  display: block;
+  overflow: visible;
+}
+.analytics-panel .project-donut-gauge::before {
+  display: none;
+}
+.analytics-panel .project-donut-gauge > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.analytics-panel .project-donut-gauge .donut-center {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 59%;
+  transform: translate(-50%, -50%);
+  width: max-content;
+  align-items: center;
+  text-align: center;
+  pointer-events: none;
+}
+.analytics-panel .project-donut-gauge .donut-center b {
+  color: #142b4d;
+  font-size: clamp(30px, 3vw, 40px);
+  line-height: 1;
+  letter-spacing: -1.5px;
+  font-weight: 800;
+}
+.analytics-panel .project-donut-gauge .donut-center small {
+  margin-top: 5px;
+  color: #71839b;
+  font-size: 11px;
+  font-weight: 600;
+}
+.analytics-panel .donut-legend {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  padding: 0 2px 4px;
+}
+.analytics-panel .donut-legend > div {
+  display: inline-flex;
+  grid-template-columns: none;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font-size: 10px;
+}
+.analytics-panel .donut-legend b {
+  font-size: 10px;
+  margin-left: 1px;
+}
+.analytics-panel .donut-legend small {
+  font-size: 9px;
+}
+.analytics-panel .legend-run { background: #173a72; }
+.analytics-panel .legend-done { background: #20a875; }
+.analytics-panel .legend-hold { background: #f47b20; }
+.analytics-panel .legend-cancel { background: #aebdce; }
+@media (max-width: 760px) {
+  .analytics-panel .project-donut-gauge {
+    width: min(100%, 340px);
+    height: 176px;
+    flex-basis: 176px;
+  }
+  .analytics-panel .donut-legend {
+    gap: 9px 12px;
+  }
+}
+
