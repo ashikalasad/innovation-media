@@ -305,6 +305,129 @@ function App(){
 .app footer{position:static;inset:auto;margin-top:auto;flex-shrink:0;padding:18px 24px;text-align:center}
 @keyframes imPageEnter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
 @keyframes imCardEnter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+
+@keyframes imPageEnter{
+ from{opacity:0;transform:translateY(12px) scale(.995);filter:blur(1.5px)}
+ to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
+}
+@keyframes imCardEnter{
+ from{opacity:0;transform:translateY(12px) scale(.985);filter:blur(1px)}
+ to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
+}
+@keyframes imOverlayEnter{from{opacity:0}to{opacity:1}}
+@keyframes imModalEnter{from{opacity:0;transform:translateY(16px) scale(.975)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes imDrawerEnter{from{opacity:0;transform:translateX(34px) scale(.99)}to{opacity:1;transform:translateX(0) scale(1)}}
+@keyframes imNavEnter{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes imToastEnter{from{opacity:0;transform:translateX(24px) scale(.98)}to{opacity:1;transform:translateX(0) scale(1)}}
+@keyframes imProgressReveal{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes imChartEnter{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+/* Page-level motion: the content area re-enters on navigation; the shell stays still. */
+.app .content{animation:imPageEnter .44s cubic-bezier(.2,.75,.25,1) both}
+.app .content>.page-head,
+.app .content>.dashboard-overview-row,
+.app .content>.dashboard-v2,
+.app .content>section,
+.app .content>.billing-page,
+.app .content>.performance-page,
+.app .content>.im-workspace-view{
+ animation:imPageEnter .46s cubic-bezier(.2,.75,.25,1) both;
+}
+
+/* Staggered dashboard cards and analytics panels. */
+.app .content .dashboard-v2>.stats>*,
+.app .content .dashboard-v2 .dashboard-analytics-grid>*,
+.app .content .dashboard-v2 .dashboard-lower-grid>*{
+ animation:imCardEnter .48s cubic-bezier(.2,.75,.25,1) both;
+}
+.app .content .dashboard-v2>.stats>*:nth-child(1){animation-delay:40ms}
+.app .content .dashboard-v2>.stats>*:nth-child(2){animation-delay:90ms}
+.app .content .dashboard-v2>.stats>*:nth-child(3){animation-delay:140ms}
+.app .content .dashboard-v2>.stats>*:nth-child(4){animation-delay:190ms}
+.app .content .dashboard-v2>.stats>*:nth-child(5){animation-delay:240ms}
+.app .content .dashboard-v2>.stats>*:nth-child(6){animation-delay:290ms}
+.app .content .dashboard-v2 .dashboard-analytics-grid>*:nth-child(1){animation-delay:150ms}
+.app .content .dashboard-v2 .dashboard-analytics-grid>*:nth-child(2){animation-delay:220ms}
+.app .content .dashboard-v2 .dashboard-lower-grid>*:nth-child(1){animation-delay:230ms}
+.app .content .dashboard-v2 .dashboard-lower-grid>*:nth-child(2){animation-delay:300ms}
+
+/* Stagger cards and rows on the other workspace pages. */
+.app .content .im-project-cards>*,
+.app .content .im-employee-cards>*,
+.app .content .client-grid>*,
+.app .content .employee-list>*,
+.app .content .im-kanban>*,
+.app .content .im-workspace-view>*{
+ animation:imCardEnter .44s cubic-bezier(.2,.75,.25,1) both;
+}
+.app .content .im-project-cards>*:nth-child(1),
+.app .content .im-employee-cards>*:nth-child(1),
+.app .content .client-grid>*:nth-child(1),
+.app .content .employee-list>*:nth-child(1),
+.app .content .im-kanban>*:nth-child(1){animation-delay:40ms}
+.app .content .im-project-cards>*:nth-child(2),
+.app .content .im-employee-cards>*:nth-child(2),
+.app .content .client-grid>*:nth-child(2),
+.app .content .employee-list>*:nth-child(2),
+.app .content .im-kanban>*:nth-child(2){animation-delay:90ms}
+.app .content .im-project-cards>*:nth-child(3),
+.app .content .im-employee-cards>*:nth-child(3),
+.app .content .client-grid>*:nth-child(3),
+.app .content .employee-list>*:nth-child(3),
+.app .content .im-kanban>*:nth-child(3){animation-delay:140ms}
+.app .content .im-project-cards>*:nth-child(4),
+.app .content .im-employee-cards>*:nth-child(4),
+.app .content .client-grid>*:nth-child(4),
+.app .content .employee-list>*:nth-child(4),
+.app .content .im-kanban>*:nth-child(4){animation-delay:190ms}
+.app .content .im-project-cards>*:nth-child(5),
+.app .content .im-employee-cards>*:nth-child(5),
+.app .content .client-grid>*:nth-child(5),
+.app .content .employee-list>*:nth-child(5),
+.app .content .im-kanban>*:nth-child(5){animation-delay:240ms}
+.app .content .im-project-cards>*:nth-child(6),
+.app .content .im-employee-cards>*:nth-child(6),
+.app .content .client-grid>*:nth-child(6),
+.app .content .employee-list>*:nth-child(6),
+.app .content .im-kanban>*:nth-child(6){animation-delay:290ms}
+
+/* Chart and progress motion. */
+.app .content .project-donut-gauge,
+.app .content .timeline-chart,
+.app .content .performance-page svg,
+.app .content .im-workload-spark{
+ animation:imChartEnter .7s cubic-bezier(.2,.75,.25,1) both;
+}
+.app .content .overview-report-track i,
+.app .content .progress i,
+.app .content .im-progress-line i,
+.app .content .progress-track i{
+ transform-origin:left center;
+ animation:imProgressReveal .9s cubic-bezier(.2,.75,.25,1) both;
+}
+
+/* Menus, dialogs and notifications. */
+.app .sidebar .sidebar-group-items>*{animation:imNavEnter .22s ease both}
+.app .sidebar .sidebar-group-items>*:nth-child(2){animation-delay:35ms}
+.app .modal-back,.app .im-modal-back{animation:imOverlayEnter .2s ease both}
+.app .modal-back .modal{animation:imModalEnter .28s cubic-bezier(.2,.75,.25,1) both}
+.app .im-modal-back .im-modal{animation:imDrawerEnter .34s cubic-bezier(.2,.75,.25,1) both}
+.app .notification-toast-motion{animation:imToastEnter .34s cubic-bezier(.2,.75,.25,1) both}
+
+/* Login entrance; footer position and layout remain untouched. */
+.login-art{animation:imLoginLeft .58s cubic-bezier(.2,.75,.25,1) both}
+.login-panel{animation:imLoginRight .58s cubic-bezier(.2,.75,.25,1) both}
+@keyframes imLoginLeft{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:translateX(0)}}
+@keyframes imLoginRight{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:translateX(0)}}
+
+@media(prefers-reduced-motion:reduce){
+ .app .content,.app .content>*,.app .content *,.app .sidebar-group-items>*,
+ .app .modal-back,.app .modal-back .modal,.app .im-modal-back,.app .im-modal-back .im-modal,
+ .app .notification-toast-motion,.login-art,.login-panel{
+  animation-duration:.01ms!important;animation-delay:0ms!important;animation-iteration-count:1!important;
+ }
+}
+
 @media(max-width:1050px){.app .dashboard-overview-row{grid-template-columns:1fr 1.2fr}}
 @media(max-width:760px){.app .dashboard-overview-row{grid-template-columns:1fr}.app .dashboard-overview-row>.page-head,.app .dashboard-overview-row>.im-weekstrip{width:100%}.app footer{padding:14px 12px;font-size:11px}}
 @media(prefers-reduced-motion:reduce){.app *,.app *::before,.app *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
@@ -330,7 +453,7 @@ function App(){
   </div>}
 </div>
 <div className="sidebar-bottom">
-  <div className="online"><span/><Database size={13}/> ONLINE DATABASE</div><div className="profile-mini"><div className="top-profile"><div className="top-profile-avatar">{currentEmployee?.avatar_url?<img src={currentEmployee.avatar_url} alt={`${userName||'User'} profile`}/>:<span>{(userName||session.user.email||'U').trim().charAt(0).toUpperCase()}</span>}</div><div className="top-profile-copy"><b>{userName||session.user.email?.split('@')[0]||'User'}</b><small>{getRoleLabel(userRole,isSuperAdmin)}</small></div></div><button onClick={logout} title="Logout"><LogOut size={17}/></button></div></div></aside><main className="main"><header className="topbar"><button className="menu-btn" onClick={()=>setMobile(true)}><Menu/></button><div className="crumb">Workspace <span>/</span> <b>{page}</b></div><div className="top-actions"><button className="outline theme-toggle" onClick={()=>setDarkMode(v=>!v)} title="Toggle theme">{darkMode?<Sun size={17}/>:<Moon size={17}/>}</button><button className="outline" onClick={()=>setPage('Notifications')} title="Notifications" style={{position:'relative',padding:8}}><Bell size={18}/>{notifications.filter(n=>!n.is_read).length>0&&<span style={{position:'absolute',top:-5,right:-5,minWidth:18,height:18,padding:'0 4px',borderRadius:12,background:'#dc2626',color:'#fff',fontSize:10,fontWeight:800,display:'grid',placeItems:'center'}}>{notifications.filter(n=>!n.is_read).length>99?'99+':notifications.filter(n=>!n.is_read).length}</span>}</button><span className="live"><i/> Live Sync</span><div className="top-profile topbar-profile"><div className="top-profile-avatar">{currentEmployee?.avatar_url?<img src={currentEmployee.avatar_url} alt={`${userName||'User'} profile`}/>:<span>{(userName||session.user.email||'U').trim().charAt(0).toUpperCase()}</span>}</div><div className="top-profile-copy"><b>{userName||session.user.email?.split('@')[0]||'User'}</b><small>{getRoleLabel(userRole,isSuperAdmin)}</small></div></div></div></header><div className="content">{page==='Dashboard'?<div className="dashboard-overview-row"><div className={`page-head ${page==='Dashboard'?'dashboard-welcome-card':''}`}><div>{page==='Dashboard'&&<h1>{`${getGreeting(clockNow)}, ${userName||'User'} 👋`}</h1>}<p>{page==='Dashboard'?`${getRoleLabel(userRole,isSuperAdmin)} · ${getRoleGreeting(userRole,isSuperAdmin)}`:(page==='Projects'||page==='Settings')?'':`Manage your ${page.toLowerCase()} in one place.`}</p></div>{page==='Projects'&&can('can_edit_projects')&&<button className="primary" onClick={()=>{setEditProjectId(null);setForm({project_name:'',client_id:'',project_location:'',work_types:[],client_requirement:'',start_date:'',handover_date:'',assigned_designer_name:'',assigned_pasting_name:'',assigned_marketing_name:'',client_reference_name:'',progress:0,status_label:'Design Running',status_comment:'',priority:'Normal',deadline_date:'',revision_count:0,total_bill:0,advance:0,paid_on_completion:0});setModal(true)}}><Plus size={18}/> New Project</button>}</div><WeekStrip events={calendarEvents}/></div>:!['Tasks','Calendar','My Settings'].includes(page)&&<div className={`page-head ${page==='Dashboard'?'dashboard-welcome-card':''}`}><div>{page==='Dashboard'&&<h1>{`${getGreeting(clockNow)}, ${userName||'User'} 👋`}</h1>}<p>{page==='Dashboard'?`${getRoleLabel(userRole,isSuperAdmin)} · ${getRoleGreeting(userRole,isSuperAdmin)}`:(page==='Projects'||page==='Settings')?'':`Manage your ${page.toLowerCase()} in one place.`}</p></div>{page==='Projects'&&can('can_edit_projects')&&<button className="primary" onClick={()=>{setEditProjectId(null);setForm({project_name:'',client_id:'',project_location:'',work_types:[],client_requirement:'',start_date:'',handover_date:'',assigned_designer_name:'',assigned_pasting_name:'',assigned_marketing_name:'',client_reference_name:'',progress:0,status_label:'Design Running',status_comment:'',priority:'Normal',deadline_date:'',revision_count:0,total_bill:0,advance:0,paid_on_completion:0});setModal(true)}}><Plus size={18}/> New Project</button>}</div>}
+  <div className="online"><span/><Database size={13}/> ONLINE DATABASE</div><div className="profile-mini"><div className="top-profile"><div className="top-profile-avatar">{currentEmployee?.avatar_url?<img src={currentEmployee.avatar_url} alt={`${userName||'User'} profile`}/>:<span>{(userName||session.user.email||'U').trim().charAt(0).toUpperCase()}</span>}</div><div className="top-profile-copy"><b>{userName||session.user.email?.split('@')[0]||'User'}</b><small>{getRoleLabel(userRole,isSuperAdmin)}</small></div></div><button onClick={logout} title="Logout"><LogOut size={17}/></button></div></div></aside><main className="main"><header className="topbar"><button className="menu-btn" onClick={()=>setMobile(true)}><Menu/></button><div className="crumb">Workspace <span>/</span> <b>{page}</b></div><div className="top-actions"><button className="outline theme-toggle" onClick={()=>setDarkMode(v=>!v)} title="Toggle theme">{darkMode?<Sun size={17}/>:<Moon size={17}/>}</button><button className="outline" onClick={()=>setPage('Notifications')} title="Notifications" style={{position:'relative',padding:8}}><Bell size={18}/>{notifications.filter(n=>!n.is_read).length>0&&<span style={{position:'absolute',top:-5,right:-5,minWidth:18,height:18,padding:'0 4px',borderRadius:12,background:'#dc2626',color:'#fff',fontSize:10,fontWeight:800,display:'grid',placeItems:'center'}}>{notifications.filter(n=>!n.is_read).length>99?'99+':notifications.filter(n=>!n.is_read).length}</span>}</button><span className="live"><i/> Live Sync</span><div className="top-profile topbar-profile"><div className="top-profile-avatar">{currentEmployee?.avatar_url?<img src={currentEmployee.avatar_url} alt={`${userName||'User'} profile`}/>:<span>{(userName||session.user.email||'U').trim().charAt(0).toUpperCase()}</span>}</div><div className="top-profile-copy"><b>{userName||session.user.email?.split('@')[0]||'User'}</b><small>{getRoleLabel(userRole,isSuperAdmin)}</small></div></div></div></header><div className="content" key={page}>{page==='Dashboard'?<div className="dashboard-overview-row"><div className={`page-head ${page==='Dashboard'?'dashboard-welcome-card':''}`}><div>{page==='Dashboard'&&<h1>{`${getGreeting(clockNow)}, ${userName||'User'} 👋`}</h1>}<p>{page==='Dashboard'?`${getRoleLabel(userRole,isSuperAdmin)} · ${getRoleGreeting(userRole,isSuperAdmin)}`:(page==='Projects'||page==='Settings')?'':`Manage your ${page.toLowerCase()} in one place.`}</p></div>{page==='Projects'&&can('can_edit_projects')&&<button className="primary" onClick={()=>{setEditProjectId(null);setForm({project_name:'',client_id:'',project_location:'',work_types:[],client_requirement:'',start_date:'',handover_date:'',assigned_designer_name:'',assigned_pasting_name:'',assigned_marketing_name:'',client_reference_name:'',progress:0,status_label:'Design Running',status_comment:'',priority:'Normal',deadline_date:'',revision_count:0,total_bill:0,advance:0,paid_on_completion:0});setModal(true)}}><Plus size={18}/> New Project</button>}</div><WeekStrip events={calendarEvents}/></div>:!['Tasks','Calendar','My Settings'].includes(page)&&<div className={`page-head ${page==='Dashboard'?'dashboard-welcome-card':''}`}><div>{page==='Dashboard'&&<h1>{`${getGreeting(clockNow)}, ${userName||'User'} 👋`}</h1>}<p>{page==='Dashboard'?`${getRoleLabel(userRole,isSuperAdmin)} · ${getRoleGreeting(userRole,isSuperAdmin)}`:(page==='Projects'||page==='Settings')?'':`Manage your ${page.toLowerCase()} in one place.`}</p></div>{page==='Projects'&&can('can_edit_projects')&&<button className="primary" onClick={()=>{setEditProjectId(null);setForm({project_name:'',client_id:'',project_location:'',work_types:[],client_requirement:'',start_date:'',handover_date:'',assigned_designer_name:'',assigned_pasting_name:'',assigned_marketing_name:'',client_reference_name:'',progress:0,status_label:'Design Running',status_comment:'',priority:'Normal',deadline_date:'',revision_count:0,total_bill:0,advance:0,paid_on_completion:0});setModal(true)}}><Plus size={18}/> New Project</button>}</div>}
  {page==='Tasks'&&<TasksView supabase={supabase} projects={projects} employees={employees} currentEmployee={currentEmployee} userId={session.user.id} canManage={isSuperAdmin||userRole==='boss'||can('can_manage_employees')}/>}
  {page==='Calendar'&&<CalendarView supabase={supabase} projects={projects} employees={employees} currentEmployee={currentEmployee} currentUserName={userName} currentUserEmail={session.user.email} userId={session.user.id} canManage={isSuperAdmin||userRole==='boss'||can('can_manage_employees')} events={calendarEvents} setEvents={setCalendarEvents}/>}
  {page==='My Settings'&&<ProfileSettingsView supabase={supabase} userId={session.user.id} userEmail={session.user.email} employee={currentEmployee} onSaved={name=>{setUserName(name);loadData()}}/>}
@@ -359,7 +482,7 @@ function App(){
 <button className={page==='Calendar'?'active':''} onClick={()=>setPage('Calendar')}><CalendarDays size={18}/><span>Calendar</span></button>
 {can('can_manage_employees')?<button className={page==='Employees'?'active':''} onClick={()=>setPage('Employees')}><Users size={18}/><span>Team</span></button>:<button className={page==='My Settings'?'active':''} onClick={()=>setPage('My Settings')}><UserCog size={18}/><span>Profile</span></button>}
 </nav></main>
- {notificationToast&&<div role="status" aria-live="polite" style={{position:'fixed',right:22,top:86,zIndex:9999,width:'min(390px,calc(100vw - 32px))',background:'#fff',border:'1px solid #dbe4ef',borderLeft:'4px solid #16a34a',borderRadius:14,boxShadow:'0 14px 40px rgba(15,23,42,.18)',padding:16,color:'#17243b'}}><div style={{display:'flex',alignItems:'flex-start',gap:10}}><Bell size={19} color="#16a34a"/><button onClick={()=>setNotificationToast(null)} aria-label="Dismiss notification" style={{marginLeft:'auto',border:0,background:'transparent',cursor:'pointer',color:'#64748b'}}><X size={17}/></button></div><button onClick={()=>{openNotification(notificationToast);setNotificationToast(null)}} style={{display:'block',width:'100%',textAlign:'left',border:0,background:'transparent',padding:'8px 0 0',cursor:'pointer',color:'inherit'}}><b style={{display:'block',fontSize:14}}>{notificationToast.title||'New Notification'}</b><span style={{display:'block',fontSize:13,color:'#475569',marginTop:5}}>{notificationToast.message||'You have a new notification.'}</span><small style={{display:'block',marginTop:8,color:'#16a34a',fontWeight:700}}>Click to open</small></button></div>}
+ {notificationToast&&<div className="notification-toast-motion" role="status" aria-live="polite" style={{position:'fixed',right:22,top:86,zIndex:9999,width:'min(390px,calc(100vw - 32px))',background:'#fff',border:'1px solid #dbe4ef',borderLeft:'4px solid #16a34a',borderRadius:14,boxShadow:'0 14px 40px rgba(15,23,42,.18)',padding:16,color:'#17243b'}}><div style={{display:'flex',alignItems:'flex-start',gap:10}}><Bell size={19} color="#16a34a"/><button onClick={()=>setNotificationToast(null)} aria-label="Dismiss notification" style={{marginLeft:'auto',border:0,background:'transparent',cursor:'pointer',color:'#64748b'}}><X size={17}/></button></div><button onClick={()=>{openNotification(notificationToast);setNotificationToast(null)}} style={{display:'block',width:'100%',textAlign:'left',border:0,background:'transparent',padding:'8px 0 0',cursor:'pointer',color:'inherit'}}><b style={{display:'block',fontSize:14}}>{notificationToast.title||'New Notification'}</b><span style={{display:'block',fontSize:13,color:'#475569',marginTop:5}}>{notificationToast.message||'You have a new notification.'}</span><small style={{display:'block',marginTop:8,color:'#16a34a',fontWeight:700}}>Click to open</small></button></div>}
  {clientModal&&<div className="modal-back" onClick={()=>{setClientModal(false);setEditClientId(null)}}><div className="modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">CLIENT SETUP</span><h2>{editClientId?'Edit Client':'Add New Client'}</h2></div><button className="icon-btn" onClick={()=>{setClientModal(false);setEditClientId(null)}}><X/></button></div><form onSubmit={createClient}><div className="form-grid"><div className="field full"><label>Company Name *</label><input required value={clientForm.company_name} onChange={e=>setClientForm({...clientForm,company_name:e.target.value})}/></div><div className="field"><label>Contact Person</label><input value={clientForm.contact_name} onChange={e=>setClientForm({...clientForm,contact_name:e.target.value})}/></div><div className="field"><label>Designation</label><input value={clientForm.designation} onChange={e=>setClientForm({...clientForm,designation:e.target.value})}/></div><div className="field"><label>Mobile</label><input value={clientForm.mobile} onChange={e=>setClientForm({...clientForm,mobile:e.target.value})}/></div><div className="field"><label>WhatsApp</label><input value={clientForm.whatsapp} onChange={e=>setClientForm({...clientForm,whatsapp:e.target.value})}/></div></div><div className="modal-actions"><button type="button" className="outline" onClick={()=>setClientModal(false)}>Cancel</button><button className="primary" disabled={saving}>{saving?'Saving…':editClientId?'Update Client':'Save Client'}</button></div></form></div></div>}
  {employeeModal&&<div className="modal-back" onClick={()=>{setEmployeeModal(false);setEditEmployeeId(null)}}><div className="modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">TEAM SETUP</span><h2>{editEmployeeId?'Edit Employee':'Add Employee & Login'}</h2></div><button className="icon-btn" onClick={()=>{setEmployeeModal(false);setEditEmployeeId(null)}}><X/></button></div><form onSubmit={createEmployee}><div className="form-grid"><div className="field full"><label>Full Name *</label><input required value={employeeForm.full_name} onChange={e=>setEmployeeForm({...employeeForm,full_name:e.target.value})}/></div><div className="field"><label>Designation / Role *</label><select value={employeeForm.role} onChange={e=>setEmployeeForm({...employeeForm,role:e.target.value})}>{ROLE_OPTIONS.map(([v,l])=><option value={v} key={v}>{l}</option>)}</select></div><div className="field"><label>Mobile</label><input value={employeeForm.phone} onChange={e=>setEmployeeForm({...employeeForm,phone:e.target.value})}/></div><div className="field full"><label>WhatsApp</label><input value={employeeForm.whatsapp} onChange={e=>setEmployeeForm({...employeeForm,whatsapp:e.target.value})}/></div>{editEmployeeId&&<div className="field full"><label>Employee Profile Photo</label><div className="employee-photo-editor">{employeePhotoPreview&&!removeEmployeePhoto?<img src={employeePhotoPreview} alt="Employee preview"/>:<div className="employee-photo-placeholder">{(employeeForm.full_name||'U')[0]}</div>}<div className="employee-photo-controls"><input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>selectEmployeePhoto(e.target.files?.[0])}/><small>JPG, PNG or WebP · Maximum 5 MB</small>{employeePhotoPreview&&!removeEmployeePhoto&&<button type="button" className="danger-btn" onClick={()=>{setEmployeePhotoFile(null);setEmployeePhotoPreview('');setRemoveEmployeePhoto(true)}}>Remove Photo</button>}{removeEmployeePhoto&&<small>Photo will be removed when you save.</small>}</div></div></div>}{!editEmployeeId&&<div className="field full"><div className="notice">Create the employee first, then open Edit Employee to upload their profile photo.</div></div>}{!editEmployeeId&&<><div className="field"><label>Employee User ID *</label><input required minLength={3} maxLength={32} pattern="[a-zA-Z0-9._-]+" placeholder="e.g. ashik" value={employeeForm.user_id} onChange={e=>setEmployeeForm({...employeeForm,user_id:e.target.value.toLowerCase()})}/><small>Login ID: user ID + @innovation.local</small></div><div className="field"><label>Login Password * (8+ characters)</label><input required minLength={8} type="password" value={employeeForm.password} onChange={e=>setEmployeeForm({...employeeForm,password:e.target.value})}/></div></>}</div>{!editEmployeeId&&<div className="notice" style={{marginTop:14}}>Employee directory and login account will be created together.</div>}<div className="modal-actions"><button type="button" className="outline" onClick={()=>setEmployeeModal(false)}>Cancel</button><button className="primary" disabled={saving}>{saving?'Saving…':editEmployeeId?'Update Employee':'Create Employee & Login'}</button></div></form></div></div>}
  {selectedEmployee&&<div className="im-modal-back" onClick={()=>setSelectedEmployee(null)}><div className="im-modal" onClick={e=>e.stopPropagation()}><div className="im-modal-title"><h3>{selectedEmployee.full_name}</h3><button onClick={()=>setSelectedEmployee(null)}>×</button></div><p>{(selectedEmployee.role||'Employee').replaceAll('_',' ')}</p><div className="im-employee-detail-stats"><div><b>{projects.filter(p=>[p.assigned_designer_name,p.assigned_pasting_name,p.assigned_marketing_name].includes(selectedEmployee.full_name)&&isProjectInProgress(p)).length}</b><small>Running</small></div><div><b>{projects.filter(p=>[p.assigned_designer_name,p.assigned_pasting_name,p.assigned_marketing_name].includes(selectedEmployee.full_name)&&isProjectCompleted(p)).length}</b><small>Completed</small></div><div><b>{projects.filter(p=>[p.assigned_designer_name,p.assigned_pasting_name,p.assigned_marketing_name].includes(selectedEmployee.full_name)&&isProjectOnHold(p)).length}</b><small>Hold</small></div></div><h4>Assigned projects</h4>{projects.filter(p=>[p.assigned_designer_name,p.assigned_pasting_name,p.assigned_marketing_name].includes(selectedEmployee.full_name)).map(p=><div className="im-employee-project-row" key={p.id}><span>{p.project_name}</span><small>{p.status_label||enumToStatus(p.status)}</small></div>)}<button className="primary" onClick={()=>setSelectedEmployee(null)}>Close</button></div></div>}
