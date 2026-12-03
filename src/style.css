@@ -1638,3 +1638,112 @@ html, body, #root {
   .im-employee-role-filters button{min-height:34px;padding:6px 9px;font-size:11px}
 }
 
+
+/* Batch corrections: remove redundant page-title space while preserving subtitles. */
+.page-head:not(.dashboard-welcome-card) h1,
+.page-head:not(.dashboard-welcome-card) .eyebrow {
+  display: none !important;
+}
+.page-head:not(.dashboard-welcome-card) {
+  margin-top: 0;
+  margin-bottom: 18px;
+  min-height: 0;
+}
+.page-head:not(.dashboard-welcome-card) > div:first-child {
+  min-height: 0;
+}
+.page-head.dashboard-welcome-card > div > .eyebrow {
+  display: none !important;
+}
+
+/* Tasks / Calendar / Profile: the breadcrumb already names the page.
+   Keep descriptive subtitle and right-side actions only. */
+.im-view-heading {
+  align-items: center;
+  min-height: 40px;
+  gap: 16px;
+}
+.im-view-heading h2,
+.im-view-heading .im-eyebrow {
+  display: none !important;
+}
+.im-view-description {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+.im-view-description p {
+  margin: 0;
+  line-height: 1.5;
+}
+.im-toolbar-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: nowrap;
+}
+.im-toolbar-actions > button {
+  min-height: 42px;
+  white-space: nowrap;
+}
+@media (max-width: 700px) {
+  .im-view-heading {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  .im-toolbar-actions {
+    width: 100%;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+}
+
+/* Login page: center the complete sign-in group vertically, with balanced
+   top/bottom breathing room above the fixed one-line footer. */
+@media (min-width: 701px) {
+  .login-panel {
+    justify-content: flex-start !important;
+    padding-top: 26px !important;
+    padding-bottom: 18px !important;
+  }
+  .login-panel .login-logo {
+    margin-top: auto !important;
+    margin-bottom: clamp(22px, 3.2vh, 34px) !important;
+  }
+  .login-panel .welcome {
+    margin-top: 0 !important;
+    margin-bottom: clamp(18px, 2.8vh, 28px) !important;
+  }
+  .login-panel .login-foot {
+    margin-top: 12px !important;
+  }
+  .login-panel .login-page-footer {
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 7px !important;
+    white-space: nowrap !important;
+    margin-top: auto !important;
+    padding-top: 12px !important;
+    font-size: 8.5px !important;
+    line-height: 1.2 !important;
+  }
+  .login-panel .login-page-footer > span,
+  .login-panel .login-page-footer .login-footer-links {
+    display: inline !important;
+    float: none !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
+  }
+}
+@media (max-width: 700px) {
+  .login-panel .login-page-footer {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 7px;
+  }
+}
+
