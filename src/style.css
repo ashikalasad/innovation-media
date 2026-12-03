@@ -1747,3 +1747,254 @@ html, body, #root {
   }
 }
 
+
+/* Project Overview: brand-colored semi-doughnut gauge inspired by the supplied reference.
+   Scope is intentionally limited to the Project Overview chart only. */
+.analytics-panel .donut-layout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 2px;
+  min-height: 0;
+}
+.analytics-panel .project-donut-gauge {
+  position: relative;
+  width: min(100%, 360px);
+  height: 190px;
+  flex: 0 0 190px;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  display: block;
+  overflow: visible;
+}
+.analytics-panel .project-donut-gauge::before {
+  display: none;
+}
+.analytics-panel .project-donut-gauge > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.analytics-panel .project-donut-gauge .donut-center {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 59%;
+  transform: translate(-50%, -50%);
+  width: max-content;
+  align-items: center;
+  text-align: center;
+  pointer-events: none;
+}
+.analytics-panel .project-donut-gauge .donut-center b {
+  color: #142b4d;
+  font-size: clamp(30px, 3vw, 40px);
+  line-height: 1;
+  letter-spacing: -1.5px;
+  font-weight: 800;
+}
+.analytics-panel .project-donut-gauge .donut-center small {
+  margin-top: 5px;
+  color: #71839b;
+  font-size: 11px;
+  font-weight: 600;
+}
+.analytics-panel .donut-legend {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  padding: 0 2px 4px;
+}
+.analytics-panel .donut-legend > div {
+  display: inline-flex;
+  grid-template-columns: none;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font-size: 10px;
+}
+.analytics-panel .donut-legend b {
+  font-size: 10px;
+  margin-left: 1px;
+}
+.analytics-panel .donut-legend small {
+  font-size: 9px;
+}
+.analytics-panel .legend-run { background: #173a72; }
+.analytics-panel .legend-done { background: #20a875; }
+.analytics-panel .legend-hold { background: #f47b20; }
+.analytics-panel .legend-cancel { background: #aebdce; }
+@media (max-width: 760px) {
+  .analytics-panel .project-donut-gauge {
+    width: min(100%, 340px);
+    height: 176px;
+    flex-basis: 176px;
+  }
+  .analytics-panel .donut-legend {
+    gap: 9px 12px;
+  }
+}
+
+
+/* Dashboard analytics correction: compact gauge, consistent status colors,
+   and balanced timeline content. Scoped only to the two analytics panels. */
+.dashboard-analytics-grid {
+  grid-template-columns: minmax(290px, .88fr) minmax(0, 1.55fr) !important;
+  align-items: stretch !important;
+}
+.dashboard-analytics-grid > .analytics-panel {
+  min-height: 390px !important;
+  height: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+.dashboard-analytics-grid > .analytics-panel:first-child .donut-layout {
+  min-height: 0 !important;
+  height: auto !important;
+  flex: 0 0 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 0 !important;
+}
+.dashboard-analytics-grid > .analytics-panel:first-child .project-donut-gauge {
+  width: min(100%, 360px) !important;
+  height: 154px !important;
+  flex: 0 0 154px !important;
+  margin: 0 auto !important;
+  overflow: visible !important;
+}
+.dashboard-analytics-grid > .analytics-panel:first-child .project-donut-gauge > svg {
+  width: 100% !important;
+  height: 100% !important;
+  display: block !important;
+}
+.dashboard-analytics-grid > .analytics-panel:first-child .project-donut-gauge .donut-center {
+  left: 50% !important;
+  top: 69% !important;
+  transform: translate(-50%, -50%) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  white-space: nowrap !important;
+}
+.dashboard-analytics-grid > .analytics-panel:first-child .donut-legend {
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  min-height: 30px !important;
+  margin: 0 !important;
+  padding: 0 2px 5px !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 8px 14px !important;
+}
+.dashboard-analytics-grid > .analytics-panel:first-child .legend-run,
+.dashboard-analytics-grid > .analytics-panel:first-child .overview-report-dot.run,
+.dashboard-analytics-grid > .analytics-panel:first-child .overview-report-track i.run {
+  background: #173a72 !important;
+}
+.dashboard-analytics-grid > .analytics-panel:first-child .legend-done,
+.dashboard-analytics-grid > .analytics-panel:first-child .overview-report-dot.done,
+.dashboard-analytics-grid > .analytics-panel:first-child .overview-report-track i.done {
+  background: #20a875 !important;
+}
+.dashboard-analytics-grid > .analytics-panel:first-child .legend-hold,
+.dashboard-analytics-grid > .analytics-panel:first-child .overview-report-dot.hold,
+.dashboard-analytics-grid > .analytics-panel:first-child .overview-report-track i.hold {
+  background: #f47b20 !important;
+}
+.dashboard-analytics-grid > .analytics-panel:first-child .legend-cancel,
+.dashboard-analytics-grid > .analytics-panel:first-child .overview-report-dot.cancel,
+.dashboard-analytics-grid > .analytics-panel:first-child .overview-report-track i.cancel {
+  background: #e45b5b !important;
+}
+.dashboard-analytics-grid > .analytics-panel:first-child .overview-mini-report {
+  margin-top: 8px !important;
+  padding-top: 9px !important;
+  gap: 7px !important;
+}
+.dashboard-analytics-grid > .project-timeline-panel .timeline-chart-wrap {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+}
+.dashboard-analytics-grid > .project-timeline-panel .timeline-chart {
+  width: 100% !important;
+  height: 238px !important;
+  min-height: 238px !important;
+  flex: 1 1 auto !important;
+}
+.dashboard-analytics-grid > .project-timeline-panel .timeline-project-strip {
+  grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+  margin-top: 3px !important;
+  min-width: 0 !important;
+}
+.dashboard-analytics-grid > .project-timeline-panel .timeline-project-strip > div {
+  min-width: 0 !important;
+  min-height: 60px !important;
+  padding: 7px 7px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  gap: 3px !important;
+}
+.dashboard-analytics-grid > .project-timeline-panel .timeline-project-strip b {
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical !important;
+  -webkit-line-clamp: 2 !important;
+  white-space: normal !important;
+  overflow: hidden !important;
+  overflow-wrap: anywhere !important;
+  text-overflow: clip !important;
+  line-height: 1.25 !important;
+  min-height: 22px !important;
+  font-size: 9px !important;
+}
+.dashboard-analytics-grid > .project-timeline-panel .timeline-project-date {
+  display: block !important;
+  font-size: 8px !important;
+  line-height: 1.2 !important;
+  color: #8290a6 !important;
+  white-space: nowrap !important;
+}
+.dashboard-analytics-grid > .project-timeline-panel .timeline-project-strip span {
+  font-size: 8px !important;
+  line-height: 1.2 !important;
+}
+@media (max-width: 1050px) {
+  .dashboard-analytics-grid > .project-timeline-panel .timeline-project-strip {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+}
+@media (max-width: 760px) {
+  .dashboard-analytics-grid > .analytics-panel {
+    min-height: 0 !important;
+  }
+  .dashboard-analytics-grid > .analytics-panel:first-child .project-donut-gauge {
+    width: min(100%, 340px) !important;
+    height: 150px !important;
+    flex-basis: 150px !important;
+  }
+  .dashboard-analytics-grid > .project-timeline-panel .timeline-chart {
+    height: 220px !important;
+    min-height: 220px !important;
+  }
+  .dashboard-analytics-grid > .project-timeline-panel .timeline-project-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
