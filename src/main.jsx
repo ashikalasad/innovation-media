@@ -57,7 +57,17 @@ function App(){
   useEffect(()=>{document.documentElement.dataset.theme=darkMode?'dark':'light';localStorage.setItem('im_theme',darkMode?'dark':'light')},[darkMode]);
   useEffect(()=>{localStorage.setItem('im_sidebar_collapsed',String(sidebarCollapsed))},[sidebarCollapsed]);
   useEffect(()=>{localStorage.setItem('im_project_view',projectView)},[projectView]);useEffect(()=>{localStorage.setItem('im_employee_view',employeeView)},[employeeView]);
-  useEffect(()=>{if(!session)return;supabase.from('pms_calendar_events').select('id,title,start_at,event_type').gte('start_at',new Date(new Date().setDate(new Date().getDate()-7)).toISOString()).lte('start_at',new Date(new Date().setDate(new Date().getDate()+21)).toISOString()).then(({data})=>setCalendarEvents(data||[]))},[session]);
+  useEffect(()=>{
+  // Calendar events are only needed on Dashboard's week strip. Do not query
+  // the optional calendar table while the user is working on unrelated pages.
+  if(!session||page!=='Dashboard')return;
+  let active=true;
+  supabase.from('pms_calendar_events').select('id,title,start_at,event_type')
+   .gte('start_at',new Date(new Date().setDate(new Date().getDate()-7)).toISOString())
+   .lte('start_at',new Date(new Date().setDate(new Date().getDate()+21)).toISOString())
+   .then(({data,error})=>{if(!active)return;if(!error)setCalendarEvents(data||[]);else setCalendarEvents([])});
+  return()=>{active=false};
+ },[session,page]);
  useEffect(()=>{
   const uid=session?.user?.id;
   if(!uid){setNotifications([]);setNotificationToast(null);seenNotificationIds.current=new Set();return}
