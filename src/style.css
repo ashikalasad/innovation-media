@@ -1578,3 +1578,63 @@ html, body, #root {
   }
 }
 
+
+/* Team Directory: replace the role dropdown with compact, clickable role chips. */
+.im-employee-role-filters{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+  margin:0 0 16px;
+}
+.im-employee-role-filters button{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  min-height:38px;
+  padding:7px 12px;
+  border:1px solid #e2e9f0;
+  border-radius:11px;
+  background:#f4f7fa;
+  color:#5e7187;
+  font-size:12px;
+  font-weight:550;
+  cursor:pointer;
+  transition:background .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease;
+}
+.im-employee-role-filters button b{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:22px;
+  height:22px;
+  padding:0 6px;
+  border-radius:20px;
+  background:#fff;
+  color:#315c70;
+  font-size:11px;
+  font-weight:750;
+}
+.im-employee-role-filters button:hover{
+  border-color:#b8cad8;
+  background:#edf3f8;
+  color:#203e5b;
+}
+.im-employee-role-filters button.active{
+  border-color:#234b70;
+  background:#234b70;
+  color:#fff;
+  box-shadow:0 3px 10px rgba(35,75,112,.13);
+}
+.im-employee-role-filters button.active b{
+  background:#fff;
+  color:#234b70;
+}
+/* The previous summary chips are replaced by the interactive filters above. */
+.im-role-summary{display:none!important}
+@media(max-width:700px){
+  .im-employee-role-filters{gap:6px}
+  .im-employee-role-filters button{min-height:34px;padding:6px 9px;font-size:11px}
+}
+
