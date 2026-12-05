@@ -809,7 +809,7 @@ function ProjectTimelineChart({rows,now}){
   };
  }).filter(x=>x.start&&x.end).slice(0,7);
  if(!data.length)return <div className="timeline-empty">No running projects with start and deadline dates yet.</div>;
- const width=760,height=230,left=48,right=18,top=18,bottom=30,plotW=width-left-right,plotH=height-top-bottom;
+ const width=760,height=compactViewport?340:230,left=48,right=18,top=18,bottom=30,plotW=width-left-right,plotH=height-top-bottom;
  const all=data.flatMap(x=>[x.start.getTime(),x.end.getTime()]);
  let min=Math.min(...all),max=Math.max(...all);
  if(min===max){min-=86400000;max+=86400000}
