@@ -790,7 +790,19 @@ function RecentProjectCards({rows,onEdit,onHistory}){
 }
 function ProjectTimelineChart({rows,now}){
  const [compactViewport,setCompactViewport]=useState(()=>typeof window!=='undefined'&&window.innerWidth<=760);
+ const chartWrapRef=useRef(null);
+ const [measuredChartWidth,setMeasuredChartWidth]=useState(760);
  useEffect(()=>{const update=()=>setCompactViewport(window.innerWidth<=760);window.addEventListener('resize',update);return()=>window.removeEventListener('resize',update)},[]);
+ useEffect(()=>{
+  const node=chartWrapRef.current;
+  if(!node||typeof ResizeObserver==='undefined')return;
+  const observer=new ResizeObserver(entries=>{
+   const next=Math.round(entries[0]?.contentRect?.width||0);
+   if(next>0)setMeasuredChartWidth(current=>current===next?current:next);
+  });
+  observer.observe(node);
+  return()=>observer.disconnect();
+ },[]);
  const parseDate=value=>{
   if(!value)return null;
   const raw=String(value).trim();
@@ -809,7 +821,7 @@ function ProjectTimelineChart({rows,now}){
   };
  }).filter(x=>x.start&&x.end).slice(0,7);
  if(!data.length)return <div className="timeline-empty">No running projects with start and deadline dates yet.</div>;
- const width=760,height=compactViewport?500:230,left=48,right=18,top=18,bottom=30,plotW=width-left-right,plotH=height-top-bottom;
+ const width=compactViewport?Math.max(320,measuredChartWidth):760,height=compactViewport?340:230,left=48,right=18,top=18,bottom=30,plotW=width-left-right,plotH=height-top-bottom;
  const all=data.flatMap(x=>[x.start.getTime(),x.end.getTime()]);
  let min=Math.min(...all),max=Math.max(...all);
  if(min===max){min-=86400000;max+=86400000}
@@ -826,7 +838,7 @@ function ProjectTimelineChart({rows,now}){
   return days<0?{label:'Overdue',color:'#dc4545'}:days<=2?{label:'Critical',color:'#dc4545'}:days<=4?{label:'High',color:'#f47b20'}:days<=7?{label:'Medium',color:'#e2ad36'}:{label:'Normal',color:'#16a36a'};
  };
  const ticks=Array.from({length:4},(_,i)=>min+(max-min)*i/3);
- return <div className="timeline-chart-wrap">
+ return <div className="timeline-chart-wrap" ref={chartWrapRef}>
   <div className="timeline-legend"><span><i className="timeline-start-dot"/>Start Date</span><span><i className="timeline-end-dot"/>Deadline / Handover</span><span className="timeline-urgency-note">End markers show deadline urgency</span></div>
   <svg className="timeline-chart" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMidYMid meet" role="img" aria-label="Running project start and deadline timeline">
    <defs><linearGradient id="timelineArea" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#f47b20" stopOpacity=".20"/><stop offset="100%" stopColor="#16a36a" stopOpacity=".04"/></linearGradient></defs>
