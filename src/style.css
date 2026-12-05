@@ -1998,3 +1998,46 @@ html, body, #root {
   }
 }
 
+
+
+/* Mobile-only fix: stack dashboard analytics cards vertically.
+   Desktop/tablet layout, chart visuals, data and animations remain untouched. */
+@media (max-width: 760px) {
+  .dashboard-analytics-grid {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .dashboard-analytics-grid > .analytics-panel,
+  .dashboard-analytics-grid > .project-timeline-panel {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .dashboard-analytics-grid > .project-timeline-panel .timeline-chart-wrap {
+    width: 100% !important;
+    min-width: 0 !important;
+    overflow-x: hidden !important;
+  }
+
+  .dashboard-analytics-grid > .project-timeline-panel .timeline-chart {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    height: 220px !important;
+    min-height: 220px !important;
+  }
+
+  .dashboard-analytics-grid > .project-timeline-panel .timeline-project-strip {
+    width: 100% !important;
+    min-width: 0 !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
