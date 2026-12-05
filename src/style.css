@@ -2090,10 +2090,10 @@ html, body, #root {
     width: 100% !important;
     max-width: 100% !important;
     min-width: 0 !important;
-    height: 420px !important;
-    min-height: 420px !important;
-    max-height: 420px !important;
-    flex: 0 0 420px !important;
+    height: 340px !important;
+    min-height: 340px !important;
+    max-height: 340px !important;
+    flex: 0 0 340px !important;
     margin: 0 !important;
     transform: none !important;
     overflow: visible !important;
@@ -2156,5 +2156,25 @@ html, body, #root {
     font-size: 10px !important;
     line-height: 1.25 !important;
     font-weight: 800 !important;
+  }
+}
+
+
+/* Final mobile timeline correction: preserve chart proportions instead of stretching SVG vertically.
+   Scoped only to the dashboard timeline on narrow screens. */
+@media (max-width: 760px) {
+  .app .content .dashboard-v2 .project-timeline-panel .timeline-chart {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    flex: 0 0 auto !important;
+    aspect-ratio: 760 / 500 !important;
+    margin: 0 !important;
+    transform: none !important;
+    overflow: visible !important;
   }
 }
