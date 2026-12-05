@@ -2055,7 +2055,7 @@ html, body, #root {
     flex-direction: column !important;
     justify-content: flex-start !important;
     align-items: stretch !important;
-    gap: 12px !important;
+    gap: 8px !important;
     width: 100% !important;
     min-width: 0 !important;
     min-height: 0 !important;
@@ -2090,10 +2090,10 @@ html, body, #root {
     width: 100% !important;
     max-width: 100% !important;
     min-width: 0 !important;
-    height: 340px !important;
-    min-height: 340px !important;
-    max-height: 340px !important;
-    flex: 0 0 340px !important;
+    height: 260px !important;
+    min-height: 260px !important;
+    max-height: 260px !important;
+    flex: 0 0 260px !important;
     margin: 0 !important;
     transform: none !important;
     overflow: visible !important;
@@ -2106,7 +2106,7 @@ html, body, #root {
     gap: 10px !important;
     width: 100% !important;
     min-width: 0 !important;
-    margin: 2px 0 0 !important;
+    margin: 0 !important;
     padding: 0 !important;
   }
 
