@@ -2090,10 +2090,10 @@ html, body, #root {
     width: 100% !important;
     max-width: 100% !important;
     min-width: 0 !important;
-    height: 340px !important;
-    min-height: 340px !important;
-    max-height: 340px !important;
-    flex: 0 0 340px !important;
+    height: 420px !important;
+    min-height: 420px !important;
+    max-height: 420px !important;
+    flex: 0 0 420px !important;
     margin: 0 !important;
     transform: none !important;
     overflow: visible !important;
