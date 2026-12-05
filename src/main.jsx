@@ -809,7 +809,7 @@ function ProjectTimelineChart({rows,now}){
   };
  }).filter(x=>x.start&&x.end).slice(0,7);
  if(!data.length)return <div className="timeline-empty">No running projects with start and deadline dates yet.</div>;
- const width=760,height=compactViewport?420:230,left=48,right=18,top=18,bottom=30,plotW=width-left-right,plotH=height-top-bottom;
+ const width=760,height=compactViewport?500:230,left=48,right=18,top=18,bottom=30,plotW=width-left-right,plotH=height-top-bottom;
  const all=data.flatMap(x=>[x.start.getTime(),x.end.getTime()]);
  let min=Math.min(...all),max=Math.max(...all);
  if(min===max){min-=86400000;max+=86400000}
@@ -828,7 +828,7 @@ function ProjectTimelineChart({rows,now}){
  const ticks=Array.from({length:4},(_,i)=>min+(max-min)*i/3);
  return <div className="timeline-chart-wrap">
   <div className="timeline-legend"><span><i className="timeline-start-dot"/>Start Date</span><span><i className="timeline-end-dot"/>Deadline / Handover</span><span className="timeline-urgency-note">End markers show deadline urgency</span></div>
-  <svg className="timeline-chart" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio={compactViewport?'none':'xMidYMid meet'} role="img" aria-label="Running project start and deadline timeline">
+  <svg className="timeline-chart" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMidYMid meet" role="img" aria-label="Running project start and deadline timeline">
    <defs><linearGradient id="timelineArea" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#f47b20" stopOpacity=".20"/><stop offset="100%" stopColor="#16a36a" stopOpacity=".04"/></linearGradient></defs>
    {ticks.map((t,i)=><g key={i}><line x1={left} y1={y(t)} x2={width-right} y2={y(t)} stroke="#e9eef5" strokeDasharray="4 5"/><text x={left-8} y={y(t)+4} textAnchor="end" fontSize={compactViewport?14:10} fill="#8290a6">{dateLabel(new Date(t))}</text></g>)}
    <path className="timeline-area-draw" d={area} fill="url(#timelineArea)"/>
