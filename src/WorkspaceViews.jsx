@@ -90,7 +90,56 @@ export function TasksView({supabase,projects=[],employees=[],userId,canManage=fa
   const employeeMatches=employeeFilter==='all'||String(t.assigned_employee_id||'')===String(employeeFilter)||Boolean(selectedEmployee&&t.assigned_user_id&&[selectedEmployee.auth_user_id,selectedEmployee.user_id].filter(Boolean).some(id=>String(id)===String(t.assigned_user_id)));
   return (filter==='all'||t.status===filter)&&employeeMatches&&(`${t.title} ${t.description||''} ${t.projects?.project_name||''} ${t.employee_directory?.full_name||''}`).toLowerCase().includes(search.toLowerCase());
  });
- function exportTasks(){const runningTasks=rows.filter(t=>t.status==='in_progress');const header=['Task','Project','Employee','Status','Priority','Due date'];const csv=[header,...runningTasks.map(t=>[t.title,t.projects?.project_name||'',t.employee_directory?.full_name||'',t.status,t.priority,t.due_date||''])].map(row=>row.map(v=>`"${String(v??'').replaceAll('"','""')}"`).join(',')).join('\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='innovation-media-tasks.csv';a.click();URL.revokeObjectURL(url)}
+ async function exportTasks(){
+  // Export only projects whose current status was last changed in the past 7 days.
+  const cutoff=Date.now()-7*24*60*60*1000;
+  const {data:updates,error:historyError}=await supabase
+   .from('project_updates')
+   .select('*')
+   .order('created_at',{ascending:false});
+  if(historyError){setError(`Could not export project status history: ${historyError.message}`);return;}
+  const grouped=new Map();
+  (updates||[]).forEach(update=>{
+   const id=String(update.project_id||'');
+   if(!id)return;
+   if(!grouped.has(id))grouped.set(id,[]);
+   grouped.get(id).push(update);
+  });
+  const projectRows=[];
+  grouped.forEach((history,id)=>{
+   const project=projects.find(p=>String(p.id)===id);
+   const statusOf=row=>String(row?.status_label||row?.status||'').trim();
+   const latestStatus=statusOf(history[0])||String(project?.status_label||project?.status||'').trim();
+   if(!latestStatus)return;
+   // History is newest first. Find the oldest consecutive snapshot with this
+   // status; that is the best available timestamp for the latest status change.
+   let statusChange=history[0];
+   for(let i=1;i<history.length;i++){
+    if(statusOf(history[i])!==latestStatus)break;
+    statusChange=history[i];
+   }
+   const timestamp=statusChange?.created_at;
+   const time=timestamp?new Date(timestamp):null;
+   if(!time||Number.isNaN(time.getTime())||time.getTime()<cutoff)return;
+   projectRows.push([
+    project?.project_name||'',
+    latestStatus,
+    time.toLocaleString('en-GB',{timeZone:'Asia/Dhaka'})
+   ]);
+  });
+  projectRows.sort((a,b)=>a[0].localeCompare(b[0]));
+  const header=['Project','Last Status','Last Status Updated (Bangladesh Time)'];
+  const csv=[header,...projectRows]
+   .map(row=>row.map(v=>`"${String(v??'').replaceAll('"','""')}"`).join(','))
+   .join('\\n');
+  const blob=new Blob(['\\uFEFF',csv],{type:'text/csv;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download='innovation-media-project-last-status-7-days.csv';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
  async function save(e){e.preventDefault();if(!canManage)return;setSaving(true);const emp=employees.find(x=>String(x.id)===String(form.assigned_employee_id));const payload={...form,project_id:form.project_id||null,assigned_employee_id:form.assigned_employee_id||null,assigned_user_id:emp?.auth_user_id||emp?.user_id||null,created_by:userId};const {error}=await supabase.from('pms_tasks').insert(payload);if(error)setError(errText(error));else{setShowForm(false);setForm({title:'',description:'',project_id:'',assigned_employee_id:'',assigned_user_id:'',status:'todo',priority:'medium',due_date:''});await load()}setSaving(false)}
  async function changeStatus(t,status){if(t.synthetic)return;const {error}=await supabase.from('pms_tasks').update({status,completed_at:status==='done'?new Date().toISOString():null}).eq('id',t.id);if(error)setError(errText(error));else load()}
  const columns=[['todo','To do'],['in_progress','In progress'],['checking','Checking'],['done','Done']];
