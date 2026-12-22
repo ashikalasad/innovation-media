@@ -135,7 +135,7 @@ export function TasksView({supabase,projects=[],employees=[],userId,canManage=fa
   const csv=allRows.map(row=>row.map(value=>{
    const safe=String(value??'').replace(/"/g,'""');
    return `"${safe}"`;
-  }).join(',')).join('\\r\\n');
+  }).join(',')).join('\r\n');
   const blob=new Blob([String.fromCharCode(0xFEFF),csv],{type:'text/csv;charset=utf-8;'});
   const url=URL.createObjectURL(blob);
   const link=document.createElement('a');
