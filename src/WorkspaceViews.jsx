@@ -127,20 +127,66 @@ export function TasksView({supabase,projects=[],employees=[],userId,canManage=fa
     project?.client_reference_name||''
    ]);
   }
-  rows.sort((a,b)=>a[0].localeCompare(b[0]));
-  const allRows=[[
-   'Project','Last Status','Last Status Updated (Bangladesh Time)',
-   'Assigned Designer','Assigned Pasting','Assigned Marketing Officer','Client Reference'
-  ],...rows];
-  const csv=allRows.map(row=>row.map(value=>{
-   const safe=String(value??'').replace(/"/g,'""');
-   return `"${safe}"`;
-  }).join(',')).join('\r\n');
-  const blob=new Blob([String.fromCharCode(0xFEFF),csv],{type:'text/csv;charset=utf-8;'});
+  rows.sort((a,b)=>String(a[0]).localeCompare(String(b[0])));
+  const columns=['Project','Last Status','Last Status Updated (Bangladesh Time)','Assigned Designer','Assigned Pasting','Assigned Marketing Officer','Client Reference'];
+  const esc=value=>String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
+  const colName=n=>{let s='';while(n){const r=(n-1)%26;s=String.fromCharCode(65+r)+s;n=Math.floor((n-1)/26);}return s;};
+  const cell=(ref,value,style)=>`<c r="${ref}" s="${style}" t="inlineStr"><is><t xml:space="preserve">${esc(value)}</t></is></c>`;
+  const allRows=[
+   `<row r="1" ht="30" customHeight="1">${cell('A1','INNOVATION MEDIA | PROJECT STATUS REPORT',1).replace(' r="A1"',' r="A1"')}</row>`,
+   `<row r="2" ht="22" customHeight="1">${cell('A2',`Last 7 days status overview • Exported ${new Date().toLocaleString('en-GB',{timeZone:'Asia/Dhaka'})} (Bangladesh Time)`,2)}</row>`,
+   `<row r="3"/>`,
+   `<row r="4" ht="34" customHeight="1">${columns.map((v,i)=>cell(`${colName(i+1)}4`,v,3)).join('')}</row>`,
+   ...(rows.length?rows.map((row,ri)=>`<row r="${ri+5}" ht="25" customHeight="1">${row.map((v,ci)=>cell(`${colName(ci+1)}${ri+5}`,v,ri%2?5:4)).join('')}</row>`):[`<row r="5">${cell('A5','No project status updates found in the last 7 days.',6)}</row>`])
+  ];
+  const sheet=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+  <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+   <sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>
+   <sheetViews><sheetView workbookViewId="0"><pane ySplit="4" topLeftCell="A5" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A5" sqref="A5"/></sheetView></sheetViews>
+   <sheetFormatPr defaultRowHeight="20"/>
+   <cols><col min="1" max="1" width="24" customWidth="1"/><col min="2" max="2" width="16" customWidth="1"/><col min="3" max="3" width="29" customWidth="1"/><col min="4" max="4" width="20" customWidth="1"/><col min="5" max="5" width="18" customWidth="1"/><col min="6" max="6" width="25" customWidth="1"/><col min="7" max="7" width="22" customWidth="1"/></cols>
+   <sheetData>${allRows.join('')}</sheetData>
+   <autoFilter ref="A4:G${Math.max(4,rows.length+4)}"/>
+   <mergeCells count="2"><mergeCell ref="A1:G1"/><mergeCell ref="A2:G2"/></mergeCells>
+   <printOptions horizontalCentered="1"/>
+   <pageMargins left="0.25" right="0.25" top="0.45" bottom="0.35" header="0.2" footer="0.2"/>
+   <pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>
+  </worksheet>`;
+  const files={
+   '[Content_Types].xml':`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`,
+   '_rels/.rels':`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
+   'xl/workbook.xml':`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Project Status" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+   'xl/_rels/workbook.xml.rels':`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`,
+   'xl/styles.xml':`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="4"><font><sz val="10"/><name val="Aptos"/><color rgb="FF243247"/></font><font><b/><sz val="16"/><name val="Aptos Display"/><color rgb="FFFFFFFF"/></font><font><i/><sz val="9"/><name val="Aptos"/><color rgb="FF53657D"/></font><font><b/><sz val="10"/><name val="Aptos"/><color rgb="FFFFFFFF"/></font></fonts><fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF17365D"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEAF0F7"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF28C28"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border/><border><bottom style="thin"><color rgb="FFE1E7EF"/></bottom></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="7"><xf numFmtId="0" fontId="0" fillId="0" borderId="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="1" fillId="2" borderId="0" applyAlignment="1"><alignment vertical="center"/></xf><xf numFmtId="0" fontId="2" fillId="3" borderId="0" applyAlignment="1"><alignment vertical="center"/></xf><xf numFmtId="0" fontId="3" fillId="4" borderId="0" applyAlignment="1"><alignment vertical="center" horizontal="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="3" borderId="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="2" fillId="0" borderId="0" applyAlignment="1"><alignment vertical="center"/></xf></cellXfs></styleSheet>`,
+   'xl/worksheets/sheet1.xml':sheet
+  };
+  const encoder=new TextEncoder();
+  const crcTable=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);t[n]=c>>>0;}return t;})();
+  const crc32=data=>{let c=0xFFFFFFFF;for(const b of data)c=crcTable[(c^b)&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;};
+  const chunks=[],central=[];
+  let offset=0;
+  const put16=(v)=>[v&255,(v>>>8)&255];
+  const put32=(v)=>[v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255];
+  for(const [name,content] of Object.entries(files)){
+   const n=encoder.encode(name),d=encoder.encode(content),crc=crc32(d);
+   const local=new Uint8Array([...put32(0x04034b50),...put16(20),...put16(0),...put16(0),...put16(0),...put16(0),...put32(crc),...put32(d.length),...put32(d.length),...put16(n.length),...put16(0),...n,...d]);
+   chunks.push(local);
+   const cdir=new Uint8Array([...put32(0x02014b50),...put16(20),...put16(20),...put16(0),...put16(0),...put16(0),...put32(crc),...put32(d.length),...put32(d.length),...put16(n.length),...put16(0),...put16(0),...put16(0),...put16(0),...put32(0),...put32(offset),...n]);
+   central.push(cdir);
+   offset+=local.length;
+  }
+  const centralSize=central.reduce((sum,x)=>sum+x.length,0);
+  const endRecord=new Uint8Array([...put32(0x06054b50),...put16(0),...put16(0),...put16(central.length),...put16(central.length),...put32(centralSize),...put32(offset),...put16(0)]);
+  const total=offset+centralSize+endRecord.length;
+  const archive=new Uint8Array(total);let pos=0;
+  for(const part of chunks){archive.set(part,pos);pos+=part.length;}
+  for(const part of central){archive.set(part,pos);pos+=part.length;}
+  archive.set(endRecord,pos);
+  const blob=new Blob([archive],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
   const url=URL.createObjectURL(blob);
   const link=document.createElement('a');
   link.href=url;
-  link.download='innovation-media-project-last-status-7-days.csv';
+  link.download='innovation-media-project-status-report.xlsx';
   document.body.appendChild(link);
   link.click();
   link.remove();
