@@ -613,33 +613,45 @@ function printDocument(doc){
   ${isInvoice?`<div class="subhead">Payments</div><table class="payments"><thead><tr><th>Date</th><th>Method</th><th>Amount</th></tr></thead><tbody>${payments||'<tr><td colspan="3" class="center">No payment received</td></tr>'}</tbody></table><table class="summary"><tr><td>Total Paid</td><td>${moneyBD(totalPaid)}</td></tr><tr><td>Due</td><td>${moneyBD(doc.due??Math.max(0,net-totalPaid))}</td></tr><tr><td>Other Due</td><td>${moneyBD(doc.other_due)}</td></tr><tr><td><b>Total Current Due</b></td><td><b>${moneyBD(currentDue)}</b></td></tr></table>`:''}
   <div class="words">In Words: ${htmlSafe(numberToWordsBD(net))} Taka Only.</div>${doc.notes?`<div class="notes"><b>Note:</b> ${htmlSafe(doc.notes)}</div>`:''}${paidStamp}
   </body></html>`;
-  // Use the browser's native print engine instead of html2pdf canvas capture.
-  // The print document has a fixed A4 content width, preventing the narrow-left-column export.
-  const printWindow=window.open('','_blank','width=900,height=1100');
-  if(!printWindow){
-    window.alert('Please allow pop-ups for this site to print or save the PDF.');
-    return;
-  }
-  printWindow.document.open();
-  printWindow.document.write(html);
-  printWindow.document.close();
+  // Print inside a same-origin hidden iframe. This avoids opening a new tab/window,
+  // so Chrome's popup blocker does not interrupt invoice or quotation printing.
+  const oldFrame=document.getElementById('billing-print-frame');
+  if(oldFrame) oldFrame.remove();
+  const frame=document.createElement('iframe');
+  frame.id='billing-print-frame';
+  frame.title=`${isInvoice?'Invoice':'Quotation'} ${fileBaseName}`;
+  frame.setAttribute('aria-hidden','true');
+  frame.style.cssText='position:fixed;left:0;bottom:0;width:0;height:0;border:0;visibility:hidden;';
+  document.body.appendChild(frame);
+  const frameWindow=frame.contentWindow;
+  const frameDoc=frame.contentDocument||frameWindow?.document;
+  if(!frameWindow||!frameDoc){frame.remove();window.alert('Could not prepare the print document. Please try again.');return;}
+  let cleaned=false;
+  const cleanup=()=>{if(cleaned)return;cleaned=true;setTimeout(()=>frame.remove(),300);};
+  frameWindow.onafterprint=cleanup;
+  frameDoc.open();
+  frameDoc.write(html);
+  frameDoc.close();
   const finishPrint=async()=>{
     try{
-      const images=Array.from(printWindow.document.images);
+      const images=Array.from(frameDoc.images);
       await Promise.all(images.map(img=>img.complete?Promise.resolve():new Promise(resolve=>{
         img.onload=resolve;img.onerror=resolve;
       })));
-      if(printWindow.document.fonts?.ready) await printWindow.document.fonts.ready;
-      printWindow.focus();
-      setTimeout(()=>printWindow.print(),250);
+      if(frameDoc.fonts?.ready) await frameDoc.fonts.ready;
+      frameWindow.focus();
+      frameWindow.print();
+      // Fallback cleanup for browsers that do not fire afterprint reliably.
+      setTimeout(cleanup,120000);
     }catch(error){
       console.error('Invoice/quotation print failed:',error);
-      printWindow.close();
+      cleanup();
       window.alert('Could not prepare the document for printing. Please try again.');
     }
   };
-  if(printWindow.document.readyState==='complete') finishPrint();
-  else printWindow.onload=finishPrint;
+  frameWindow.onload=finishPrint;
+  // The iframe may already have completed loading before onload is attached.
+  if(frameDoc.readyState==='complete') setTimeout(finishPrint,0);
  }
 
  function openNew(type){resetForm();setDocType(type);setShowForm(true)}
