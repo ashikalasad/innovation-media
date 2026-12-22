@@ -165,11 +165,11 @@ ${titleRow}${infoRow}${spacer}${headerRow}${dataRows}${emptyRow}
  <ProtectObjects>False</ProtectObjects><ProtectScenarios>False</ProtectScenarios>
 </WorksheetOptions>
 </Workbook>`;
-  const blob=new Blob([workbook],{type:'application/vnd.ms-excel;charset=utf-8;'});
+  const blob=new Blob([workbook],{type:'application/xml;charset=utf-8;'});
   const url=URL.createObjectURL(blob);
   const link=document.createElement('a');
   link.href=url;
-  link.download='innovation-media-project-status-report.xls';
+  link.download='innovation-media-project-status-report.xml';
   document.body.appendChild(link);
   link.click();
   link.remove();
