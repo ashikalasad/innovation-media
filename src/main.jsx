@@ -602,7 +602,7 @@ function printDocument(doc){
   const paidStamp=isFullyPaid?'<div class="paid-stamp" aria-label="Paid in full">PAID</div>':'';
   const companyEmail=co.email?`<br><span>Email: ${htmlSafe(co.email)}</span>`:'';
   const html=`<!doctype html><html><head><meta charset="utf-8"><title>${htmlSafe(fileBaseName)}</title><style>
-   @page{size:A4;margin:13mm 12mm 22mm}*{box-sizing:border-box}html{width:210mm;margin:0;padding:0;background:#fff}body{width:186mm;max-width:186mm;margin:0 auto;padding:0 0 18mm;background:#fff;font:11px Arial,Helvetica,sans-serif;color:#333;position:relative;min-height:260mm;overflow-wrap:anywhere}
+   @page{size:A4 portrait;margin:13mm 12mm 22mm}*{box-sizing:border-box}html,body{margin:0;padding:0;background:#fff}body{width:186mm;max-width:186mm;margin:0 auto;font:11px Arial,Helvetica,sans-serif;color:#333;position:relative;padding:0;min-height:0}
    .topline{height:2px;background:#ccc;margin-bottom:8mm}.header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 3mm 5mm;border-bottom:1px solid #ddd}.logo{width:180px;height:55px;object-fit:contain;object-position:left center}.company{text-align:right;font-size:9px;line-height:1.55;color:#444;max-width:55%}.doc-meta{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding:5mm 3mm 3mm;border-bottom:1px solid #ddd}.doc-number{font-size:14px;font-weight:700}.date{text-align:right;font-size:9px;line-height:1.5}.section-title{font-size:12px;font-weight:700;margin:4mm 3mm 2mm}.customer{margin:0 3mm 5mm;padding:2mm 0 3mm;border-bottom:1px solid #ddd;line-height:1.7}.customer-grid{display:flex;flex-wrap:wrap;gap:3mm 8mm}.customer-grid span{display:inline-block}.order-title{font-size:14px;font-weight:700;margin:4mm 0 2mm}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #bbb;padding:7px 6px;vertical-align:middle;overflow-wrap:anywhere}th{font-size:10px;text-align:center;background:#f5f6f7;font-weight:700}.center{text-align:center}.num{text-align:right;white-space:nowrap}.items th:nth-child(1){width:7%}.items th:nth-child(2){width:34%}.items th:nth-child(3){width:17%}.items th:nth-child(4){width:14%}.items th:nth-child(5){width:10%}.items th:nth-child(6){width:18%}.totals{margin-top:0}.totals td:first-child{font-weight:700}.totals td:last-child{text-align:right;width:22%}.subhead{font-size:13px;font-weight:700;margin:5mm 0 2mm}.payments{margin-top:0}.summary{width:55%;margin:0 0 0 auto}.summary td{padding:6px}.words{margin:5mm 3mm 0;line-height:1.6;font-weight:600}.notes{margin:3mm 3mm 0;line-height:1.5}.footer{position:fixed;left:0;right:0;bottom:0;min-height:15mm;background:#626262;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:3mm 7mm;font-size:9px;line-height:1.4}.footer .phone{white-space:nowrap}.footer .address{text-align:right;max-width:55%}.paid-stamp{position:fixed;top:43%;left:34%;z-index:5;transform:rotate(-17deg);border:6px double #d71920;border-radius:10px;color:#d71920;padding:7px 24px 5px;font-size:58px;line-height:1;font-weight:900;letter-spacing:5px;opacity:.82;text-align:center;text-shadow:1px 1px 0 rgba(215,25,32,.12);pointer-events:none}.paid-stamp:after{content:'FULL PAYMENT RECEIVED';display:block;font-size:8px;letter-spacing:2px;margin-top:5px}.muted{color:#666}
    @media print{html,body{-webkit-print-color-adjust:exact;print-color-adjust:exact}.footer{position:fixed}}
   </style></head><body><div class="topline"></div><header class="header"><img class="logo" src="${htmlSafe(co.logo||'/logo-color.png')}" onerror="this.style.display='none'"><div class="company"><b>${htmlSafe(co.name)}</b><br>${htmlSafe(co.address||'')}${co.phone?'<br>Phone: '+htmlSafe(co.phone):''}${companyEmail}</div></header>
@@ -613,43 +613,35 @@ function printDocument(doc){
   ${isInvoice?`<div class="subhead">Payments</div><table class="payments"><thead><tr><th>Date</th><th>Method</th><th>Amount</th></tr></thead><tbody>${payments||'<tr><td colspan="3" class="center">No payment received</td></tr>'}</tbody></table><table class="summary"><tr><td>Total Paid</td><td>${moneyBD(totalPaid)}</td></tr><tr><td>Due</td><td>${moneyBD(doc.due??Math.max(0,net-totalPaid))}</td></tr><tr><td>Other Due</td><td>${moneyBD(doc.other_due)}</td></tr><tr><td><b>Total Current Due</b></td><td><b>${moneyBD(currentDue)}</b></td></tr></table>`:''}
   <div class="words">In Words: ${htmlSafe(numberToWordsBD(net))} Taka Only.</div>${doc.notes?`<div class="notes"><b>Note:</b> ${htmlSafe(doc.notes)}</div>`:''}${paidStamp}
   </body></html>`;
-  // Render the existing invoice/quotation HTML in an off-screen frame, then download it as PDF.
-  // The PDF library is loaded on demand from a CDN, so no local npm install is required.
-  const oldFrame=document.getElementById('billing-pdf-frame');if(oldFrame)oldFrame.remove();
-  const frame=document.createElement('iframe');frame.id='billing-pdf-frame';frame.setAttribute('aria-hidden','true');
-  frame.style.cssText='position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0;opacity:0;pointer-events:none;';
-  document.body.appendChild(frame);
-  const frameDoc=frame.contentDocument||frame.contentWindow.document;
-  frameDoc.open();frameDoc.write(html);frameDoc.close();
-  const loadPdfLibrary=()=>new Promise((resolve,reject)=>{
-    if(window.html2pdf){resolve(window.html2pdf);return;}
-    const existing=document.querySelector('script[data-html2pdf-loader="true"]');
-    if(existing){existing.addEventListener('load',()=>window.html2pdf?resolve(window.html2pdf):reject(new Error('PDF library failed to initialize.')),{once:true});existing.addEventListener('error',()=>reject(new Error('Could not load PDF download library.')),{once:true});return;}
-    const script=document.createElement('script');script.src='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.3/html2pdf.bundle.min.js';script.async=true;script.dataset.html2pdfLoader='true';
-    script.onload=()=>window.html2pdf?resolve(window.html2pdf):reject(new Error('PDF library failed to initialize.'));
-    script.onerror=()=>reject(new Error('Could not load PDF download library. Please check your internet connection and try again.'));
-    document.head.appendChild(script);
-  });
-  const cleanup=()=>{if(frame.isConnected)frame.remove()};
-  loadPdfLibrary().then(async html2pdf=>{
-    const imgs=Array.from(frameDoc.images);
-    await Promise.all(imgs.map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.onload=resolve;img.onerror=resolve})));
-    if(frameDoc.fonts?.ready)await frameDoc.fonts.ready;
-    await new Promise(resolve=>setTimeout(resolve,180));
-    const page=frameDoc.body;
-    await html2pdf().set({
-      margin:[13,12,22,12],
-      filename:`${fileBaseName}.pdf`,
-      image:{type:'jpeg',quality:0.98},
-      html2canvas:{scale:2,useCORS:true,allowTaint:false,backgroundColor:'#ffffff',windowWidth:794,windowHeight:1123,logging:false},
-      jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},
-      pagebreak:{mode:['css','legacy']}
-    }).from(page).save();
-  }).catch(error=>{
-    console.error('Invoice/quotation PDF download failed:',error);
-    window.alert(error?.message||'PDF download failed. Please try again.');
-  }).finally(()=>setTimeout(cleanup,500));
+  // Use the browser's native print engine instead of html2pdf canvas capture.
+  // The print document has a fixed A4 content width, preventing the narrow-left-column export.
+  const printWindow=window.open('','_blank','width=900,height=1100');
+  if(!printWindow){
+    window.alert('Please allow pop-ups for this site to print or save the PDF.');
+    return;
+  }
+  printWindow.document.open();
+  printWindow.document.write(html);
+  printWindow.document.close();
+  const finishPrint=async()=>{
+    try{
+      const images=Array.from(printWindow.document.images);
+      await Promise.all(images.map(img=>img.complete?Promise.resolve():new Promise(resolve=>{
+        img.onload=resolve;img.onerror=resolve;
+      })));
+      if(printWindow.document.fonts?.ready) await printWindow.document.fonts.ready;
+      printWindow.focus();
+      setTimeout(()=>printWindow.print(),250);
+    }catch(error){
+      console.error('Invoice/quotation print failed:',error);
+      printWindow.close();
+      window.alert('Could not prepare the document for printing. Please try again.');
+    }
+  };
+  if(printWindow.document.readyState==='complete') finishPrint();
+  else printWindow.onload=finishPrint;
  }
+
  function openNew(type){resetForm();setDocType(type);setShowForm(true)}
  return <div className="billing-page"><div className="billing-toolbar"><div><h2>Quotation & Invoice Management</h2><p>Create branded quotations and invoices for all three companies.</p></div>{canCreate&&<div className="billing-actions"><button className="outline" onClick={()=>openNew('quotation')}>+ New Quotation</button><button className="primary" onClick={()=>openNew('invoice')}>+ New Invoice</button></div>}</div>
   <div className="billing-company-strip">{Object.values(BILLING_COMPANIES).map(c=><div className="billing-company-chip" key={c.key}><span style={{background:c.accent}}/>{c.name}</div>)}</div>
