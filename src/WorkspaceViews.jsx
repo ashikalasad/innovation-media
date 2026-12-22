@@ -120,15 +120,22 @@ export function TasksView({supabase,projects=[],employees=[],userId,canManage=fa
    rows.push([
     project?.project_name||'',
     latestStatus,
-    time.toLocaleString('en-GB',{timeZone:'Asia/Dhaka'})
+    time.toLocaleString('en-GB',{timeZone:'Asia/Dhaka'}),
+    project?.assigned_designer_name||'',
+    project?.assigned_pasting_name||'',
+    project?.assigned_marketing_name||'',
+    project?.client_reference_name||''
    ]);
   }
   rows.sort((a,b)=>a[0].localeCompare(b[0]));
-  const allRows=[['Project','Last Status','Last Status Updated (Bangladesh Time)'],...rows];
+  const allRows=[[
+   'Project','Last Status','Last Status Updated (Bangladesh Time)',
+   'Assigned Designer','Assigned Pasting','Assigned Marketing Officer','Client Reference'
+  ],...rows];
   const csv=allRows.map(row=>row.map(value=>{
    const safe=String(value??'').replace(/"/g,'""');
    return `"${safe}"`;
-  }).join(',')).join('\r\n');
+  }).join(',')).join('\\r\\n');
   const blob=new Blob([String.fromCharCode(0xFEFF),csv],{type:'text/csv;charset=utf-8;'});
   const url=URL.createObjectURL(blob);
   const link=document.createElement('a');
