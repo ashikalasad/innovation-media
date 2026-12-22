@@ -131,8 +131,8 @@ export function TasksView({supabase,projects=[],employees=[],userId,canManage=fa
   const header=['Project','Last Status','Last Status Updated (Bangladesh Time)'];
   const csv=[header,...projectRows]
    .map(row=>row.map(v=>`"${String(v??'').replaceAll('"','""')}"`).join(','))
-   .join('\\n');
-  const blob=new Blob(['\\uFEFF',csv],{type:'text/csv;charset=utf-8'});
+   .join('\n');
+  const blob=new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'});
   const url=URL.createObjectURL(blob);
   const a=document.createElement('a');
   a.href=url;
