@@ -90,7 +90,91 @@ export function TasksView({supabase,projects=[],employees=[],userId,canManage=fa
   const employeeMatches=employeeFilter==='all'||String(t.assigned_employee_id||'')===String(employeeFilter)||Boolean(selectedEmployee&&t.assigned_user_id&&[selectedEmployee.auth_user_id,selectedEmployee.user_id].filter(Boolean).some(id=>String(id)===String(t.assigned_user_id)));
   return (filter==='all'||t.status===filter)&&employeeMatches&&(`${t.title} ${t.description||''} ${t.projects?.project_name||''} ${t.employee_directory?.full_name||''}`).toLowerCase().includes(search.toLowerCase());
  });
- function exportTasks(){const runningTasks=rows.filter(t=>t.status==='in_progress');const header=['Task','Project','Employee','Status','Priority','Due date'];const csv=[header,...runningTasks.map(t=>[t.title,t.projects?.project_name||'',t.employee_directory?.full_name||'',t.status,t.priority,t.due_date||''])].map(row=>row.map(v=>`"${String(v??'').replaceAll('"','""')}"`).join(',')).join('\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='innovation-media-tasks.csv';a.click();URL.revokeObjectURL(url)}
+ async function exportTasks(){
+  const cutoff=Date.now()-7*24*60*60*1000;
+  const {data:updates,error:historyError}=await supabase
+   .from('project_updates')
+   .select('*')
+   .order('created_at',{ascending:false});
+  if(historyError){setError(`Could not export project status history: ${historyError.message}`);return;}
+  const grouped=new Map();
+  for(const update of (updates||[])){
+   const id=String(update.project_id||'');
+   if(!id)continue;
+   if(!grouped.has(id))grouped.set(id,[]);
+   grouped.get(id).push(update);
+  }
+  const rows=[];
+  for(const [id,history] of grouped){
+   const project=projects.find(p=>String(p.id)===id);
+   const statusOf=row=>String(row?.status_label||row?.status||'').trim();
+   const latestStatus=statusOf(history[0])||String(project?.status_label||project?.status||'').trim();
+   if(!latestStatus)continue;
+   let statusChange=history[0];
+   for(let i=1;i<history.length;i++){
+    if(statusOf(history[i])!==latestStatus)break;
+    statusChange=history[i];
+   }
+   const time=statusChange?.created_at?new Date(statusChange.created_at):null;
+   if(!time||Number.isNaN(time.getTime())||time.getTime()<cutoff)continue;
+   rows.push([
+    project?.project_name||'',
+    latestStatus,
+    time.toLocaleString('en-GB',{timeZone:'Asia/Dhaka'}),
+    project?.assigned_designer_name||'',
+    project?.assigned_pasting_name||'',
+    project?.assigned_marketing_name||'',
+    project?.client_reference_name||''
+   ]);
+  }
+  rows.sort((a,b)=>String(a[0]).localeCompare(String(b[0])));
+  const columns=[
+   'Project','Last Status','Last Status Updated (Bangladesh Time)',
+   'Assigned Designer','Assigned Pasting','Assigned Marketing Officer','Client Reference'
+  ];
+  const xmlEscape=value=>String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
+  const cell=(value,style='Body')=>`<Cell ss:StyleID="${style}"><Data ss:Type="String">${xmlEscape(value)}</Data></Cell>`;
+  const titleRow='<Row ss:Height="30"><Cell ss:MergeAcross="6" ss:StyleID="Title"><Data ss:Type="String">INNOVATION MEDIA | PROJECT STATUS REPORT</Data></Cell></Row>';
+  const infoRow=`<Row ss:Height="22"><Cell ss:MergeAcross="6" ss:StyleID="SubTitle"><Data ss:Type="String">Last 7 days status overview • Exported ${xmlEscape(new Date().toLocaleString('en-GB',{timeZone:'Asia/Dhaka'}))} (Bangladesh Time)</Data></Cell></Row>`;
+  const spacer='<Row ss:Height="8"/>';
+  const headerRow=`<Row ss:Height="32">${columns.map(v=>cell(v,'Header')).join('')}</Row>`;
+  const dataRows=rows.map((row,index)=>`<Row ss:Height="25">${row.map(v=>cell(v,index%2?'BodyAlt':'Body')).join('')}</Row>`).join('');
+  const emptyRow=rows.length?'':`<Row ss:Height="26"><Cell ss:MergeAcross="6" ss:StyleID="Empty"><Data ss:Type="String">No project status updates found in the last 7 days.</Data></Cell></Row>`;
+  const workbook=`<?xml version="1.0"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+<Styles>
+ <Style ss:ID="Default" ss:Name="Normal"><Alignment ss:Vertical="Center"/><Font ss:FontName="Aptos" ss:Size="10" ss:Color="#243247"/></Style>
+ <Style ss:ID="Title"><Font ss:FontName="Aptos Display" ss:Size="16" ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#17365D" ss:Pattern="Solid"/><Alignment ss:Vertical="Center" ss:Horizontal="Left"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#F28C28"/></Borders></Style>
+ <Style ss:ID="SubTitle"><Font ss:FontName="Aptos" ss:Size="9" ss:Color="#53657D" ss:Italic="1"/><Interior ss:Color="#EAF0F7" ss:Pattern="Solid"/><Alignment ss:Vertical="Center"/></Style>
+ <Style ss:ID="Header"><Font ss:FontName="Aptos" ss:Size="10" ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#F28C28" ss:Pattern="Solid"/><Alignment ss:Vertical="Center" ss:Horizontal="Center" ss:WrapText="1"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#D7E0EA"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#FFFFFF"/></Borders></Style>
+ <Style ss:ID="Body"><Font ss:FontName="Aptos" ss:Size="10" ss:Color="#243247"/><Interior ss:Color="#FFFFFF" ss:Pattern="Solid"/><Alignment ss:Vertical="Center" ss:WrapText="1"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E1E7EF"/></Borders></Style>
+ <Style ss:ID="BodyAlt"><Font ss:FontName="Aptos" ss:Size="10" ss:Color="#243247"/><Interior ss:Color="#F3F6FA" ss:Pattern="Solid"/><Alignment ss:Vertical="Center" ss:WrapText="1"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E1E7EF"/></Borders></Style>
+ <Style ss:ID="Empty"><Font ss:FontName="Aptos" ss:Size="10" ss:Italic="1" ss:Color="#68788C"/><Alignment ss:Vertical="Center"/></Style>
+</Styles>
+<Worksheet ss:Name="Project Status">
+<Table ss:ExpandedColumnCount="7" ss:ExpandedRowCount="${rows.length+4}" x:FullColumns="1" x:FullRows="1">
+<Column ss:Width="145"/><Column ss:Width="95"/><Column ss:Width="145"/><Column ss:Width="115"/><Column ss:Width="105"/><Column ss:Width="135"/><Column ss:Width="120"/>
+${titleRow}${infoRow}${spacer}${headerRow}${dataRows}${emptyRow}
+</Table>
+<WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel">
+ <PageSetup><Layout x:Orientation="Landscape"/><PageMargins x:Bottom="0.35" x:Left="0.25" x:Right="0.25" x:Top="0.45" x:Header="0.2" x:Footer="0.2"/></PageSetup>
+ <Print><FitWidth>1</FitWidth><FitHeight>0</FitHeight><ValidPrinterInfo/></Print>
+ <FitToPage/>
+ <Selected/><Panes><Pane><Number>3</Number><ActiveRow>0</ActiveRow><ActiveCol>0</ActiveCol></Pane></Panes>
+ <ProtectObjects>False</ProtectObjects><ProtectScenarios>False</ProtectScenarios>
+</WorksheetOptions>
+</Workbook>`;
+  const blob=new Blob([workbook],{type:'application/vnd.ms-excel;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement('a');
+  link.href=url;
+  link.download='innovation-media-project-status-report.xls';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
  async function save(e){e.preventDefault();if(!canManage)return;setSaving(true);const emp=employees.find(x=>String(x.id)===String(form.assigned_employee_id));const payload={...form,project_id:form.project_id||null,assigned_employee_id:form.assigned_employee_id||null,assigned_user_id:emp?.auth_user_id||emp?.user_id||null,created_by:userId};const {error}=await supabase.from('pms_tasks').insert(payload);if(error)setError(errText(error));else{setShowForm(false);setForm({title:'',description:'',project_id:'',assigned_employee_id:'',assigned_user_id:'',status:'todo',priority:'medium',due_date:''});await load()}setSaving(false)}
  async function changeStatus(t,status){if(t.synthetic)return;const {error}=await supabase.from('pms_tasks').update({status,completed_at:status==='done'?new Date().toISOString():null}).eq('id',t.id);if(error)setError(errText(error));else load()}
  const columns=[['todo','To do'],['in_progress','In progress'],['checking','Checking'],['done','Done']];
