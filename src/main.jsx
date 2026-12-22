@@ -627,7 +627,10 @@ function printDocument(doc){
   const frameDoc=frame.contentDocument||frameWindow?.document;
   if(!frameWindow||!frameDoc){frame.remove();window.alert('Could not prepare the print document. Please try again.');return;}
   let cleaned=false;
-  const cleanup=()=>{if(cleaned)return;cleaned=true;setTimeout(()=>frame.remove(),300);};
+  const originalPageTitle=document.title;
+  let titleRestored=false;
+  const restorePageTitle=()=>{if(titleRestored)return;titleRestored=true;document.title=originalPageTitle;};
+  const cleanup=()=>{if(cleaned)return;cleaned=true;restorePageTitle();setTimeout(()=>frame.remove(),300);};
   frameWindow.onafterprint=cleanup;
   frameDoc.open();
   frameDoc.write(html);
@@ -639,9 +642,12 @@ function printDocument(doc){
         img.onload=resolve;img.onerror=resolve;
       })));
       if(frameDoc.fonts?.ready) await frameDoc.fonts.ready;
+      // Chrome uses the top-level page title as the default Save as PDF filename.
+      // Temporarily set it to the invoice/quotation serial number.
+      document.title=fileBaseName;
       frameWindow.focus();
       frameWindow.print();
-      // Fallback cleanup for browsers that do not fire afterprint reliably.
+      // Restore the app title and remove the frame after printing.
       setTimeout(cleanup,120000);
     }catch(error){
       console.error('Invoice/quotation print failed:',error);
