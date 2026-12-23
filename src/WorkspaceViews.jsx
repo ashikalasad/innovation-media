@@ -56,7 +56,16 @@ export function TasksView({supabase,projects=[],employees=[],userId,canManage=fa
    const status=String(p?.status||'').trim().toLowerCase();
    return label==='waiting for client approval'||status==='client_approval'||status==='waiting for client approval';
   });
-  const normalizedWithProjectStatus=normalized.map(task=>{
+  // Cancelled projects must not generate or retain visible To Do tasks.
+  // Keep standalone tasks (without a linked project) unchanged.
+  const activeProjectTasks=normalized.filter(task=>{
+   const project=projectById.get(String(task.project_id||''));
+   if(!project)return true;
+   const status=String(project.status||'').trim().toLowerCase();
+   const label=String(project.status_label||'').trim().toLowerCase();
+   return status!=='cancelled'&&!status.includes('cancel')&&!label.includes('cancel');
+  });
+  const normalizedWithProjectStatus=activeProjectTasks.map(task=>{
    const project=projectById.get(String(task.project_id||''));
    const label=String(project?.status_label||'').trim().toLowerCase();
    const status=String(project?.status||'').trim().toLowerCase();
