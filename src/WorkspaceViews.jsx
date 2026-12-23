@@ -1,3 +1,4 @@
+import ExcelJS from 'exceljs';
 import React,{useEffect,useMemo,useState} from 'react';
 import {CalendarDays,ChevronLeft,ChevronRight,Plus,Search,List,LayoutGrid,Clock3,MapPin,CheckCircle2,Circle,AlertCircle,UserRound,Upload,Lock,Save,Filter,CalendarClock} from 'lucide-react';
 
@@ -91,106 +92,115 @@ export function TasksView({supabase,projects=[],employees=[],userId,canManage=fa
   return (filter==='all'||t.status===filter)&&employeeMatches&&(`${t.title} ${t.description||''} ${t.projects?.project_name||''} ${t.employee_directory?.full_name||''}`).toLowerCase().includes(search.toLowerCase());
  });
  async function exportTasks(){
-  const cutoff=Date.now()-7*24*60*60*1000;
-  const {data:updates,error:historyError}=await supabase
-   .from('project_updates')
-   .select('*')
-   .order('created_at',{ascending:false});
-  if(historyError){setError(`Could not export project status history: ${historyError.message}`);return;}
-  const grouped=new Map();
-  for(const update of (updates||[])){
-   const id=String(update.project_id||'');
-   if(!id)continue;
-   if(!grouped.has(id))grouped.set(id,[]);
-   grouped.get(id).push(update);
+  try {
+    const cutoff=Date.now()-7*24*60*60*1000;
+    const {data:updates,error:historyError}=await supabase
+      .from('project_updates').select('*').order('created_at',{ascending:false});
+    if(historyError) throw historyError;
+    const grouped=new Map();
+    for(const update of (updates||[])){
+      const id=String(update.project_id||'');
+      if(!id) continue;
+      if(!grouped.has(id)) grouped.set(id,[]);
+      grouped.get(id).push(update);
+    }
+    const rows=[];
+    for(const [id,history] of grouped){
+      const project=projects.find(p=>String(p.id)===id);
+      const statusOf=row=>String(row?.status_label||row?.status||'').trim();
+      const latestStatus=statusOf(history[0])||String(project?.status_label||project?.status||'').trim();
+      if(!latestStatus) continue;
+      let statusChange=history[0];
+      for(let i=1;i<history.length;i++){
+        if(statusOf(history[i])!==latestStatus) break;
+        statusChange=history[i];
+      }
+      const time=statusChange?.created_at?new Date(statusChange.created_at):null;
+      if(!time||Number.isNaN(time.getTime())||time.getTime()<cutoff) continue;
+      rows.push([
+        project?.project_name||'',
+        latestStatus,
+        time.toLocaleString('en-GB',{timeZone:'Asia/Dhaka'}),
+        project?.assigned_designer_name||'',
+        project?.assigned_pasting_name||'',
+        project?.assigned_marketing_name||'',
+        project?.client_reference_name||''
+      ]);
+    }
+    rows.sort((a,b)=>String(a[0]).localeCompare(String(b[0])));
+    const workbook=new ExcelJS.Workbook();
+    workbook.creator='Innovation Media';
+    workbook.subject='Project status report';
+    workbook.title='Innovation Media Project Status Report';
+    workbook.created=new Date();
+    const sheet=workbook.addWorksheet('Project Status',{
+      pageSetup:{paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,
+        margins:{left:0.25,right:0.25,top:0.45,bottom:0.35,header:0.2,footer:0.2},
+        horizontalDpi:300,verticalDpi:300}
+    });
+    sheet.columns=[
+      {header:'Project',key:'project',width:25},
+      {header:'Last Status',key:'status',width:17},
+      {header:'Last Status Updated (Bangladesh Time)',key:'updated',width:31},
+      {header:'Assigned Designer',key:'designer',width:21},
+      {header:'Assigned Pasting',key:'pasting',width:19},
+      {header:'Assigned Marketing Officer',key:'marketing',width:26},
+      {header:'Client Reference',key:'client',width:23}
+    ];
+    sheet.mergeCells('A1:G1');
+    sheet.getCell('A1').value='INNOVATION MEDIA | PROJECT STATUS REPORT';
+    sheet.getRow(1).height=32;
+    sheet.getCell('A1').font={name:'Aptos Display',size:16,bold:true,color:{argb:'FFFFFFFF'}};
+    sheet.getCell('A1').fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF17365D'}};
+    sheet.getCell('A1').alignment={vertical:'middle',horizontal:'left'};
+    sheet.mergeCells('A2:G2');
+    sheet.getCell('A2').value=`Last 7 days status overview • Exported ${new Date().toLocaleString('en-GB',{timeZone:'Asia/Dhaka'})} (Bangladesh Time)`;
+    sheet.getRow(2).height=23;
+    sheet.getCell('A2').font={name:'Aptos',size:9,italic:true,color:{argb:'FF53657D'}};
+    sheet.getCell('A2').fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFEAF0F7'}};
+    sheet.getCell('A2').alignment={vertical:'middle'};
+    sheet.getRow(3).height=8;
+    const header=sheet.getRow(4);
+    header.values=sheet.columns.map(c=>c.header);
+    header.height=34;
+    header.eachCell(cell=>{
+      cell.font={name:'Aptos',size:10,bold:true,color:{argb:'FFFFFFFF'}};
+      cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFF28C28'}};
+      cell.alignment={vertical:'middle',horizontal:'center',wrapText:true};
+      cell.border={bottom:{style:'thin',color:{argb:'FFD7E0EA'}}};
+    });
+    if(rows.length){
+      rows.forEach((values,index)=>{
+        const row=sheet.addRow(values);
+        row.height=25;
+        row.eachCell(cell=>{
+          cell.font={name:'Aptos',size:10,color:{argb:'FF243247'}};
+          cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:index%2?'FFF3F6FA':'FFFFFFFF'}};
+          cell.alignment={vertical:'middle',wrapText:true};
+          cell.border={bottom:{style:'thin',color:{argb:'FFE1E7EF'}}};
+        });
+      });
+    } else {
+      sheet.mergeCells('A5:G5');
+      sheet.getCell('A5').value='No project status updates found in the last 7 days.';
+      sheet.getCell('A5').font={italic:true,color:{argb:'FF68788C'}};
+    }
+    sheet.autoFilter={from:'A4',to:'G'+Math.max(4,rows.length+4)};
+    sheet.views=[{state:'frozen',ySplit:4,topLeftCell:'A5'}];
+    sheet.pageSetup.printArea=`A1:G${Math.max(5,rows.length+4)}`;
+    const buffer=await workbook.xlsx.writeBuffer();
+    const blob=new Blob([buffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+    const url=URL.createObjectURL(blob);
+    const link=document.createElement('a');
+    link.href=url;
+    link.download='innovation-media-project-status-report.xlsx';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),2000);
+  } catch(error) {
+    setError(`Could not export Excel report: ${error?.message||'Unknown error'}`);
   }
-  const rows=[];
-  for(const [id,history] of grouped){
-   const project=projects.find(p=>String(p.id)===id);
-   const statusOf=row=>String(row?.status_label||row?.status||'').trim();
-   const latestStatus=statusOf(history[0])||String(project?.status_label||project?.status||'').trim();
-   if(!latestStatus)continue;
-   let statusChange=history[0];
-   for(let i=1;i<history.length;i++){
-    if(statusOf(history[i])!==latestStatus)break;
-    statusChange=history[i];
-   }
-   const time=statusChange?.created_at?new Date(statusChange.created_at):null;
-   if(!time||Number.isNaN(time.getTime())||time.getTime()<cutoff)continue;
-   rows.push([
-    project?.project_name||'',
-    latestStatus,
-    time.toLocaleString('en-GB',{timeZone:'Asia/Dhaka'}),
-    project?.assigned_designer_name||'',
-    project?.assigned_pasting_name||'',
-    project?.assigned_marketing_name||'',
-    project?.client_reference_name||''
-   ]);
-  }
-  rows.sort((a,b)=>String(a[0]).localeCompare(String(b[0])));
-  const columns=['Project','Last Status','Last Status Updated (Bangladesh Time)','Assigned Designer','Assigned Pasting','Assigned Marketing Officer','Client Reference'];
-  const esc=value=>String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
-  const colName=n=>{let s='';while(n){const r=(n-1)%26;s=String.fromCharCode(65+r)+s;n=Math.floor((n-1)/26);}return s;};
-  const cell=(ref,value,style)=>`<c r="${ref}" s="${style}" t="inlineStr"><is><t xml:space="preserve">${esc(value)}</t></is></c>`;
-  const allRows=[
-   `<row r="1" ht="30" customHeight="1">${cell('A1','INNOVATION MEDIA | PROJECT STATUS REPORT',1).replace(' r="A1"',' r="A1"')}</row>`,
-   `<row r="2" ht="22" customHeight="1">${cell('A2',`Last 7 days status overview • Exported ${new Date().toLocaleString('en-GB',{timeZone:'Asia/Dhaka'})} (Bangladesh Time)`,2)}</row>`,
-   `<row r="3"/>`,
-   `<row r="4" ht="34" customHeight="1">${columns.map((v,i)=>cell(`${colName(i+1)}4`,v,3)).join('')}</row>`,
-   ...(rows.length?rows.map((row,ri)=>`<row r="${ri+5}" ht="25" customHeight="1">${row.map((v,ci)=>cell(`${colName(ci+1)}${ri+5}`,v,ri%2?5:4)).join('')}</row>`):[`<row r="5">${cell('A5','No project status updates found in the last 7 days.',6)}</row>`])
-  ];
-  const sheet=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-  <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
-   <sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>
-   <sheetViews><sheetView workbookViewId="0"><pane ySplit="4" topLeftCell="A5" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A5" sqref="A5"/></sheetView></sheetViews>
-   <sheetFormatPr defaultRowHeight="20"/>
-   <cols><col min="1" max="1" width="24" customWidth="1"/><col min="2" max="2" width="16" customWidth="1"/><col min="3" max="3" width="29" customWidth="1"/><col min="4" max="4" width="20" customWidth="1"/><col min="5" max="5" width="18" customWidth="1"/><col min="6" max="6" width="25" customWidth="1"/><col min="7" max="7" width="22" customWidth="1"/></cols>
-   <sheetData>${allRows.join('')}</sheetData>
-   <autoFilter ref="A4:G${Math.max(4,rows.length+4)}"/>
-   <mergeCells count="2"><mergeCell ref="A1:G1"/><mergeCell ref="A2:G2"/></mergeCells>
-   <printOptions horizontalCentered="1"/>
-   <pageMargins left="0.25" right="0.25" top="0.45" bottom="0.35" header="0.2" footer="0.2"/>
-   <pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>
-  </worksheet>`;
-  const files={
-   '[Content_Types].xml':`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`,
-   '_rels/.rels':`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
-   'xl/workbook.xml':`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Project Status" sheetId="1" r:id="rId1"/></sheets></workbook>`,
-   'xl/_rels/workbook.xml.rels':`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`,
-   'xl/styles.xml':`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="4"><font><sz val="10"/><name val="Aptos"/><color rgb="FF243247"/></font><font><b/><sz val="16"/><name val="Aptos Display"/><color rgb="FFFFFFFF"/></font><font><i/><sz val="9"/><name val="Aptos"/><color rgb="FF53657D"/></font><font><b/><sz val="10"/><name val="Aptos"/><color rgb="FFFFFFFF"/></font></fonts><fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF17365D"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEAF0F7"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF28C28"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border/><border><bottom style="thin"><color rgb="FFE1E7EF"/></bottom></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="7"><xf numFmtId="0" fontId="0" fillId="0" borderId="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="1" fillId="2" borderId="0" applyAlignment="1"><alignment vertical="center"/></xf><xf numFmtId="0" fontId="2" fillId="3" borderId="0" applyAlignment="1"><alignment vertical="center"/></xf><xf numFmtId="0" fontId="3" fillId="4" borderId="0" applyAlignment="1"><alignment vertical="center" horizontal="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="3" borderId="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="2" fillId="0" borderId="0" applyAlignment="1"><alignment vertical="center"/></xf></cellXfs></styleSheet>`,
-   'xl/worksheets/sheet1.xml':sheet
-  };
-  const encoder=new TextEncoder();
-  const crcTable=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);t[n]=c>>>0;}return t;})();
-  const crc32=data=>{let c=0xFFFFFFFF;for(const b of data)c=crcTable[(c^b)&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;};
-  const chunks=[],central=[];
-  let offset=0;
-  const put16=(v)=>[v&255,(v>>>8)&255];
-  const put32=(v)=>[v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255];
-  for(const [name,content] of Object.entries(files)){
-   const n=encoder.encode(name),d=encoder.encode(content),crc=crc32(d);
-   const local=new Uint8Array([...put32(0x04034b50),...put16(20),...put16(0),...put16(0),...put16(0),...put16(0),...put32(crc),...put32(d.length),...put32(d.length),...put16(n.length),...put16(0),...n,...d]);
-   chunks.push(local);
-   const cdir=new Uint8Array([...put32(0x02014b50),...put16(20),...put16(20),...put16(0),...put16(0),...put16(0),...put32(crc),...put32(d.length),...put32(d.length),...put16(n.length),...put16(0),...put16(0),...put16(0),...put16(0),...put32(0),...put32(offset),...n]);
-   central.push(cdir);
-   offset+=local.length;
-  }
-  const centralSize=central.reduce((sum,x)=>sum+x.length,0);
-  const endRecord=new Uint8Array([...put32(0x06054b50),...put16(0),...put16(0),...put16(central.length),...put16(central.length),...put32(centralSize),...put32(offset),...put16(0)]);
-  const total=offset+centralSize+endRecord.length;
-  const archive=new Uint8Array(total);let pos=0;
-  for(const part of chunks){archive.set(part,pos);pos+=part.length;}
-  for(const part of central){archive.set(part,pos);pos+=part.length;}
-  archive.set(endRecord,pos);
-  const blob=new Blob([archive],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
-  const url=URL.createObjectURL(blob);
-  const link=document.createElement('a');
-  link.href=url;
-  link.download='innovation-media-project-status-report.xlsx';
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),1500);
 }
  async function save(e){e.preventDefault();if(!canManage)return;setSaving(true);const emp=employees.find(x=>String(x.id)===String(form.assigned_employee_id));const payload={...form,project_id:form.project_id||null,assigned_employee_id:form.assigned_employee_id||null,assigned_user_id:emp?.auth_user_id||emp?.user_id||null,created_by:userId};const {error}=await supabase.from('pms_tasks').insert(payload);if(error)setError(errText(error));else{setShowForm(false);setForm({title:'',description:'',project_id:'',assigned_employee_id:'',assigned_user_id:'',status:'todo',priority:'medium',due_date:''});await load()}setSaving(false)}
  async function changeStatus(t,status){if(t.synthetic)return;const {error}=await supabase.from('pms_tasks').update({status,completed_at:status==='done'?new Date().toISOString():null}).eq('id',t.id);if(error)setError(errText(error));else load()}
