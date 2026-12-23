@@ -499,7 +499,7 @@ function App(){
  {page==='My Settings'&&<ProfileSettingsView supabase={supabase} userId={session.user.id} userEmail={session.user.email} employee={currentEmployee} onSaved={name=>{setUserName(name);loadData()}}/>}
  {error&&<div className="error banner">{error}</div>}
  {page==='Dashboard'&&(()=>{const running=projects.filter(isProjectInProgress).length;const hold=projects.filter(isProjectOnHold).length;const completed=projects.filter(isProjectCompleted).length;const cancelled=projects.filter(p=>String(p.status||p.status_label||'').toLowerCase().includes('cancel')).length;const total=Math.max(projects.length,1);const active=projects.filter(isProjectRunningOrHold);const avgProgress=active.length?Math.round(active.reduce((a,p)=>a+Number(p.progress||0),0)/active.length):0;const runningProjects=projects.filter(isProjectInProgress).sort((a,b)=>{const da=new Date(a.deadline_date||a.handover_date||'9999-12-31').getTime();const db=new Date(b.deadline_date||b.handover_date||'9999-12-31').getTime();return da-db}).slice(0,7);return <div className="dashboard-v2">
-<div className="stats dashboard-stats"><Stat icon={FolderKanban} label="Total Projects" value={projects.length} note="Across all clients" color="blue" onClick={()=>openProjectStatusFilter('all')}/><Stat icon={Clock3} label="Running Projects" value={running} note="Active work · Click to view" color="orange" onClick={()=>openProjectStatusFilter('in_progress')}/><Stat icon={CheckCircle2} label="Completed" value={completed} note="Handover done" color="green" onClick={()=>openProjectStatusFilter('completed')}/><Stat icon={AlertCircle} label="On Hold" value={hold} note="Temporarily paused · Click to view" color="navy" onClick={()=>openProjectStatusFilter('on_hold')}/><Stat icon={X} label="Cancelled" value={cancelled} note="Cancelled records · Click to view" color="purple" onClick={()=>openProjectStatusFilter('cancelled')}/>{can('can_view_payments')&&<Stat icon={Wallet} label="Total Due" value={'৳ '+due.toLocaleString()} note="Outstanding balance" color="orange"/>}</div>
+<div className="stats dashboard-stats" style={{gridTemplateColumns:"repeat(auto-fit,minmax(190px,1fr))"}}><Stat icon={FolderKanban} label="Total Projects" value={projects.length} note="Across all clients" color="blue" onClick={()=>openProjectStatusFilter('all')}/><Stat icon={Clock3} label="Running Projects" value={running} note="Active work" color="orange" onClick={()=>openProjectStatusFilter('in_progress')}/><Stat icon={CheckCircle2} label="Completed" value={completed} note="Handover done" color="green" onClick={()=>openProjectStatusFilter('completed')}/><Stat icon={AlertCircle} label="On Hold" value={hold} note="Temporarily paused" color="navy" onClick={()=>openProjectStatusFilter('on_hold')}/><Stat icon={X} label="Cancelled" value={cancelled} note="Cancelled records" color="purple" onClick={()=>openProjectStatusFilter('cancelled')}/></div>
 <div className="dashboard-analytics-grid">
 <section className="panel analytics-panel"><div className="panel-head"><div><h3>Project Overview</h3><p>Current project status distribution</p></div><span className="analytics-chip">{projects.length} Projects</span></div><div className="donut-layout"><div className="project-donut project-donut-gauge"><svg viewBox="0 0 200 112" role="img" aria-label="Project completion gauge" preserveAspectRatio="xMidYMid meet"><path className="gauge-track" d="M 20 100 A 80 80 0 0 1 180 100" pathLength="1" fill="none" stroke="#e8edf3" strokeWidth="25" strokeLinecap="round"/>{[{label:'Running',count:running,color:'#173a72'},{label:'Completed',count:completed,color:'#20a875'},{label:'On Hold',count:hold,color:'#f47b20'},{label:'Cancelled',count:cancelled,color:'#e45b5b'}].map((seg,index,all)=>{const before=all.slice(0,index).reduce((sum,item)=>sum+item.count,0);const start=before/total;const end=(before+seg.count)/total;if(seg.count<=0)return null;const a1=Math.PI*(1-start);const a2=Math.PI*(1-end);const r=80;const x1=100+r*Math.cos(a1);const y1=100-r*Math.sin(a1);const x2=100+r*Math.cos(a2);const y2=100-r*Math.sin(a2);return <path key={seg.label} className="gauge-segment" pathLength="1" style={{"--gauge-delay":`${index*170+180}ms`}} d={`M ${x1} ${y1} A ${r} ${r} 0 0 1 ${x2} ${y2}`} fill="none" stroke={seg.color} strokeWidth="25" strokeLinecap="round"/>})}</svg><div className="donut-center gauge-center-motion"><b>{Math.round(completed/total*100)}%</b><small>Project Completed</small></div></div><div className="donut-legend"><div><i className="legend-run"/><span>Running</span><b>{running}</b><small>{Math.round(running/total*100)}%</small></div><div><i className="legend-done"/><span>Completed</span><b>{completed}</b><small>{Math.round(completed/total*100)}%</small></div><div><i className="legend-hold"/><span>On Hold</span><b>{hold}</b><small>{Math.round(hold/total*100)}%</small></div><div><i className="legend-cancel"/><span>Cancelled</span><b>{cancelled}</b><small>{Math.round(cancelled/total*100)}%</small></div></div></div><div className="overview-mini-report"><div className="overview-mini-heading"><b>Status Report</b><span>{projects.length} total projects</span></div>{[{label:'Running',count:running,color:'run'},{label:'Completed',count:completed,color:'done'},{label:'On Hold',count:hold,color:'hold'},{label:'Cancelled',count:cancelled,color:'cancel'}].map(item=><div className="overview-report-row" key={item.label}><div className="overview-report-label"><span className={`overview-report-dot ${item.color}`}/><span>{item.label}</span><b>{item.count}</b><small>{Math.round(item.count/total*100)}%</small></div><div className="overview-report-track"><i className={item.color} style={{width:`${item.count/total*100}%`}}/></div></div>)}</div></section>
 <section className="panel analytics-panel project-timeline-panel"><div className="panel-head"><div><h3>Project Timeline & Urgency</h3><p>Start date vs deadline / handover for running projects</p></div><span className="analytics-chip">Top {runningProjects.length} Running</span></div><ProjectTimelineChart rows={runningProjects} now={clockNow}/></section>
@@ -553,7 +553,7 @@ const htmlSafe=(v)=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 function BillingView({supabase,clients,projects,currentUser,userId,canCreate,isSuperAdmin}){
  const today=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Dhaka'});
  const [docs,setDocs]=useState([]),[loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState('');
- const [showForm,setShowForm]=useState(false),[docType,setDocType]=useState('quotation'),[companyKey,setCompanyKey]=useState('innovation_media');
+ const [showForm,setShowForm]=useState(false),[editingDocId,setEditingDocId]=useState(null),[docType,setDocType]=useState('quotation'),[companyKey,setCompanyKey]=useState('innovation_media');
  const [clientId,setClientId]=useState(''),[clientName,setClientName]=useState(''),[clientPhone,setClientPhone]=useState(''),[clientEmail,setClientEmail]=useState(''),[clientAddress,setClientAddress]=useState(''),[projectId,setProjectId]=useState(''),[projectName,setProjectName]=useState('');
  const [docDate,setDocDate]=useState(today),[items,setItems]=useState([{description:'',size:'',sft:'',qty:1,rate:0}]),[discount,setDiscount]=useState(0),[advance,setAdvance]=useState(0),[paid,setPaid]=useState(0),[otherDue,setOtherDue]=useState(0),[paymentDate,setPaymentDate]=useState(today),[paymentMethod,setPaymentMethod]=useState('Cash'),[notes,setNotes]=useState('');
  const [savedDoc,setSavedDoc]=useState(null);
@@ -565,18 +565,39 @@ function BillingView({supabase,clients,projects,currentUser,userId,canCreate,isS
  const due=Math.max(0,net-amountReceived),currentDue=due+Number(otherDue||0);
  async function refresh(){setLoading(true);const {data,error}=await supabase.from('billing_documents').select('*').order('created_at',{ascending:false}).limit(100);if(error)setError(error.message);else setDocs(data||[]);setLoading(false)}
  React.useEffect(()=>{refresh()},[]);
- function resetForm(){setClientId('');setClientName('');setClientPhone('');setClientEmail('');setClientAddress('');setProjectId('');setProjectName('');setDocDate(today);setItems([{description:'',size:'',sft:'',qty:1,rate:0}]);setDiscount(0);setAdvance(0);setPaid(0);setOtherDue(0);setPaymentDate(today);setPaymentMethod('Cash');setNotes('');setError('');setSavedDoc(null)}
+ function resetForm(){setEditingDocId(null);setClientId('');setClientName('');setClientPhone('');setClientEmail('');setClientAddress('');setProjectId('');setProjectName('');setDocDate(today);setItems([{description:'',size:'',sft:'',qty:1,rate:0}]);setDiscount(0);setAdvance(0);setPaid(0);setOtherDue(0);setPaymentDate(today);setPaymentMethod('Cash');setNotes('');setError('');setSavedDoc(null)}
  function selectClient(id){setClientId(id);const c=clients.find(x=>x.id===id);if(c){setClientName(c.company_name?(c.contact_name?`${c.company_name} (${c.contact_name})`:c.company_name):(c.contact_name||''));setClientPhone(c.mobile||c.whatsapp||'');setClientEmail(c.email||'');setClientAddress(c.address||'')}}
  function selectProject(id){setProjectId(id);const p=projects.find(x=>x.id===id);if(p){setProjectName(p.project_name||'');if(p.client_id){selectClient(p.client_id)}}}
  function updateItem(index,key,value){setItems(rows=>rows.map((r,i)=>i===index?{...r,[key]:value}:r))}
  function addItem(){setItems(rows=>[...rows,{description:'',size:'',sft:'',qty:1,rate:0}])}
- async function saveDocument(e){e.preventDefault();if(!canCreate){setError('You do not have permission to create quotation or invoice.');return}if(!clientName.trim()){setError('Please enter the client name.');return}if(!items.some(x=>x.description.trim())){setError('Please add at least one item description.');return}setSaving(true);setError('');
-  const {data:numberData,error:numberError}=await supabase.rpc('create_billing_document_number',{p_company_key:companyKey,p_document_type:docType,p_document_year:Number(String(docDate).slice(0,4))});
-  if(numberError||!numberData){setError('Document number তৈরি হয়নি। আগে billing_module_setup.sql Supabase SQL Editor-এ Run করো। '+(numberError?.message||''));setSaving(false);return}
+ async function saveDocument(e){e.preventDefault();if(!canCreate){setError('You do not have permission to create or edit quotation/invoice.');return}if(!clientName.trim()){setError('Please enter the client name.');return}if(!items.some(x=>x.description.trim())){setError('Please add at least one item description.');return}setSaving(true);setError('');
   const cleanItems=items.filter(x=>x.description.trim()).map(x=>({...x,sft:Number(x.sft||0),qty:Number(x.qty||0),rate:Number(x.rate||0),total:(Number(x.sft)>0?Number(x.sft):1)*Number(x.qty||0)*Number(x.rate||0)}));
   const paymentRows=docType==='invoice'&&totalPaid>0?[{date:paymentDate,method:paymentMethod,amount:totalPaid}]:[];
-  const payload={document_type:docType,company_key:companyKey,company_name:company.name,company_snapshot:company,document_number:numberData,document_date:docDate,prepared_by:currentUser,prepared_by_user_id:userId,client_id:clientId||null,client_name:clientName.trim(),client_phone:clientPhone,client_email:clientEmail,client_address:clientAddress,project_id:projectId||null,project_name:projectName,items:cleanItems,gross_total:gross,discount:Number(discount||0),net_total:net,advance:Number(advance||0),total_paid:totalPaid,due,other_due:Number(otherDue||0),current_due:currentDue,payments:paymentRows,notes};
-  const {data,error}=await supabase.from('billing_documents').insert(payload).select().single();if(error){setError('Document save failed: '+error.message);setSaving(false);return}setSavedDoc(data);setDocs(rows=>[data,...rows]);setShowForm(false);setSaving(false);resetForm();
+  const existing=editingDocId?docs.find(x=>String(x.id)===String(editingDocId)):null;
+  let documentNumber=existing?.document_number;
+  if(!editingDocId){
+   const {data:numberData,error:numberError}=await supabase.rpc('create_billing_document_number',{p_company_key:companyKey,p_document_type:docType,p_document_year:Number(String(docDate).slice(0,4))});
+   if(numberError||!numberData){setError('Document number তৈরি হয়নি। আগে billing_module_setup.sql Supabase SQL Editor-এ Run করো। '+(numberError?.message||''));setSaving(false);return}
+   documentNumber=numberData;
+  }
+  const payload={document_type:docType,company_key:companyKey,company_name:company.name,company_snapshot:company,document_number:documentNumber,document_date:docDate,prepared_by:existing?.prepared_by||currentUser,prepared_by_user_id:existing?.prepared_by_user_id||userId,client_id:clientId||null,client_name:clientName.trim(),client_phone:clientPhone,client_email:clientEmail,client_address:clientAddress,project_id:projectId||null,project_name:projectName,items:cleanItems,gross_total:gross,discount:Number(discount||0),net_total:net,advance:Number(advance||0),total_paid:totalPaid,due,other_due:Number(otherDue||0),current_due:currentDue,payments:paymentRows,notes};
+  const result=editingDocId
+   ?await supabase.from('billing_documents').update(payload).eq('id',editingDocId).select().single()
+   :await supabase.from('billing_documents').insert(payload).select().single();
+  if(result.error){setError(`Document ${editingDocId?'update':'save'} failed: `+result.error.message);setSaving(false);return}
+  const data=result.data;setSavedDoc(data);
+  setDocs(rows=>editingDocId?rows.map(row=>String(row.id)===String(editingDocId)?data:row):[data,...rows]);
+  setShowForm(false);setSaving(false);resetForm();
+ }
+ function editBillingDocument(doc){
+  if(!canCreate)return;
+  setEditingDocId(doc.id);setDocType(doc.document_type||'quotation');setCompanyKey(doc.company_key||'innovation_media');
+  setClientId(doc.client_id||'');setClientName(doc.client_name||'');setClientPhone(doc.client_phone||'');setClientEmail(doc.client_email||'');setClientAddress(doc.client_address||'');
+  setProjectId(doc.project_id||'');setProjectName(doc.project_name||'');setDocDate(doc.document_date||today);
+  setItems(Array.isArray(doc.items)&&doc.items.length?doc.items.map(x=>({description:x.description||'',size:x.size||'',sft:x.sft??'',qty:x.qty??1,rate:x.rate??0})): [{description:'',size:'',sft:'',qty:1,rate:0}]);
+  setDiscount(Number(doc.discount||0));setAdvance(Number(doc.advance||0));setPaid(Number(doc.total_paid??doc.advance??0));setOtherDue(Number(doc.other_due||0));
+  const firstPayment=Array.isArray(doc.payments)&&doc.payments.length?doc.payments[0]:null;
+  setPaymentDate(firstPayment?.date||doc.document_date||today);setPaymentMethod(firstPayment?.method||'Cash');setNotes(doc.notes||'');setError('');setShowForm(true);
  }
   async function deleteBillingDocument(doc){
   if(!isSuperAdmin)return;
@@ -602,7 +623,7 @@ function printDocument(doc){
   const paidStamp=isFullyPaid?'<div class="paid-stamp" aria-label="Paid in full">PAID</div>':'';
   const companyEmail=co.email?`<br><span>Email: ${htmlSafe(co.email)}</span>`:'';
   const html=`<!doctype html><html><head><meta charset="utf-8"><title>${htmlSafe(fileBaseName)}</title><style>
-   @page{size:A4 portrait;margin:13mm 12mm 22mm}*{box-sizing:border-box}html,body{margin:0;padding:0;background:#fff}body{width:186mm;max-width:186mm;margin:0 auto;font:11px Arial,Helvetica,sans-serif;color:#333;position:relative;padding:0;min-height:0}
+   @page{size:A4;margin:13mm 12mm 22mm}*{box-sizing:border-box}html,body{width:186mm!important;min-width:186mm!important;max-width:186mm!important;margin:0!important;padding:0!important;background:#fff;box-sizing:border-box}body{font:11px Arial,Helvetica,sans-serif;color:#333;position:relative;width:186mm!important;min-width:186mm!important;max-width:186mm!important;padding:0 0 18mm;min-height:260mm;box-sizing:border-box;overflow:visible}
    .topline{height:2px;background:#ccc;margin-bottom:8mm}.header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 3mm 5mm;border-bottom:1px solid #ddd}.logo{width:180px;height:55px;object-fit:contain;object-position:left center}.company{text-align:right;font-size:9px;line-height:1.55;color:#444;max-width:55%}.doc-meta{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding:5mm 3mm 3mm;border-bottom:1px solid #ddd}.doc-number{font-size:14px;font-weight:700}.date{text-align:right;font-size:9px;line-height:1.5}.section-title{font-size:12px;font-weight:700;margin:4mm 3mm 2mm}.customer{margin:0 3mm 5mm;padding:2mm 0 3mm;border-bottom:1px solid #ddd;line-height:1.7}.customer-grid{display:flex;flex-wrap:wrap;gap:3mm 8mm}.customer-grid span{display:inline-block}.order-title{font-size:14px;font-weight:700;margin:4mm 0 2mm}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #bbb;padding:7px 6px;vertical-align:middle;overflow-wrap:anywhere}th{font-size:10px;text-align:center;background:#f5f6f7;font-weight:700}.center{text-align:center}.num{text-align:right;white-space:nowrap}.items th:nth-child(1){width:7%}.items th:nth-child(2){width:34%}.items th:nth-child(3){width:17%}.items th:nth-child(4){width:14%}.items th:nth-child(5){width:10%}.items th:nth-child(6){width:18%}.totals{margin-top:0}.totals td:first-child{font-weight:700}.totals td:last-child{text-align:right;width:22%}.subhead{font-size:13px;font-weight:700;margin:5mm 0 2mm}.payments{margin-top:0}.summary{width:55%;margin:0 0 0 auto}.summary td{padding:6px}.words{margin:5mm 3mm 0;line-height:1.6;font-weight:600}.notes{margin:3mm 3mm 0;line-height:1.5}.footer{position:fixed;left:0;right:0;bottom:0;min-height:15mm;background:#626262;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:3mm 7mm;font-size:9px;line-height:1.4}.footer .phone{white-space:nowrap}.footer .address{text-align:right;max-width:55%}.paid-stamp{position:fixed;top:43%;left:34%;z-index:5;transform:rotate(-17deg);border:6px double #d71920;border-radius:10px;color:#d71920;padding:7px 24px 5px;font-size:58px;line-height:1;font-weight:900;letter-spacing:5px;opacity:.82;text-align:center;text-shadow:1px 1px 0 rgba(215,25,32,.12);pointer-events:none}.paid-stamp:after{content:'FULL PAYMENT RECEIVED';display:block;font-size:8px;letter-spacing:2px;margin-top:5px}.muted{color:#666}
    @media print{html,body{-webkit-print-color-adjust:exact;print-color-adjust:exact}.footer{position:fixed}}
   </style></head><body><div class="topline"></div><header class="header"><img class="logo" src="${htmlSafe(co.logo||'/logo-color.png')}" onerror="this.style.display='none'"><div class="company"><b>${htmlSafe(co.name)}</b><br>${htmlSafe(co.address||'')}${co.phone?'<br>Phone: '+htmlSafe(co.phone):''}${companyEmail}</div></header>
@@ -613,60 +634,50 @@ function printDocument(doc){
   ${isInvoice?`<div class="subhead">Payments</div><table class="payments"><thead><tr><th>Date</th><th>Method</th><th>Amount</th></tr></thead><tbody>${payments||'<tr><td colspan="3" class="center">No payment received</td></tr>'}</tbody></table><table class="summary"><tr><td>Total Paid</td><td>${moneyBD(totalPaid)}</td></tr><tr><td>Due</td><td>${moneyBD(doc.due??Math.max(0,net-totalPaid))}</td></tr><tr><td>Other Due</td><td>${moneyBD(doc.other_due)}</td></tr><tr><td><b>Total Current Due</b></td><td><b>${moneyBD(currentDue)}</b></td></tr></table>`:''}
   <div class="words">In Words: ${htmlSafe(numberToWordsBD(net))} Taka Only.</div>${doc.notes?`<div class="notes"><b>Note:</b> ${htmlSafe(doc.notes)}</div>`:''}${paidStamp}
   </body></html>`;
-  // Print inside a same-origin hidden iframe. This avoids opening a new tab/window,
-  // so Chrome's popup blocker does not interrupt invoice or quotation printing.
-  const oldFrame=document.getElementById('billing-print-frame');
-  if(oldFrame) oldFrame.remove();
-  const frame=document.createElement('iframe');
-  frame.id='billing-print-frame';
-  frame.title=`${isInvoice?'Invoice':'Quotation'} ${fileBaseName}`;
-  frame.setAttribute('aria-hidden','true');
-  frame.style.cssText='position:fixed;left:0;bottom:0;width:0;height:0;border:0;visibility:hidden;';
+  // Render the existing invoice/quotation HTML in an off-screen frame, then download it as PDF.
+  // The PDF library is loaded on demand from a CDN, so no local npm install is required.
+  const oldFrame=document.getElementById('billing-pdf-frame');if(oldFrame)oldFrame.remove();
+  const frame=document.createElement('iframe');frame.id='billing-pdf-frame';frame.setAttribute('aria-hidden','true');
+  frame.style.cssText='position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0;opacity:0;pointer-events:none;';
   document.body.appendChild(frame);
-  const frameWindow=frame.contentWindow;
-  const frameDoc=frame.contentDocument||frameWindow?.document;
-  if(!frameWindow||!frameDoc){frame.remove();window.alert('Could not prepare the print document. Please try again.');return;}
-  let cleaned=false;
-  const originalPageTitle=document.title;
-  let titleRestored=false;
-  const restorePageTitle=()=>{if(titleRestored)return;titleRestored=true;document.title=originalPageTitle;};
-  const cleanup=()=>{if(cleaned)return;cleaned=true;restorePageTitle();setTimeout(()=>frame.remove(),300);};
-  frameWindow.onafterprint=cleanup;
-  frameDoc.open();
-  frameDoc.write(html);
-  frameDoc.close();
-  const finishPrint=async()=>{
-    try{
-      const images=Array.from(frameDoc.images);
-      await Promise.all(images.map(img=>img.complete?Promise.resolve():new Promise(resolve=>{
-        img.onload=resolve;img.onerror=resolve;
-      })));
-      if(frameDoc.fonts?.ready) await frameDoc.fonts.ready;
-      // Chrome uses the top-level page title as the default Save as PDF filename.
-      // Temporarily set it to the invoice/quotation serial number.
-      document.title=fileBaseName;
-      frameWindow.focus();
-      frameWindow.print();
-      // Restore the app title and remove the frame after printing.
-      setTimeout(cleanup,120000);
-    }catch(error){
-      console.error('Invoice/quotation print failed:',error);
-      cleanup();
-      window.alert('Could not prepare the document for printing. Please try again.');
-    }
-  };
-  frameWindow.onload=finishPrint;
-  // The iframe may already have completed loading before onload is attached.
-  if(frameDoc.readyState==='complete') setTimeout(finishPrint,0);
+  const frameDoc=frame.contentDocument||frame.contentWindow.document;
+  frameDoc.open();frameDoc.write(html);frameDoc.close();
+  const loadPdfLibrary=()=>new Promise((resolve,reject)=>{
+    if(window.html2pdf){resolve(window.html2pdf);return;}
+    const existing=document.querySelector('script[data-html2pdf-loader="true"]');
+    if(existing){existing.addEventListener('load',()=>window.html2pdf?resolve(window.html2pdf):reject(new Error('PDF library failed to initialize.')),{once:true});existing.addEventListener('error',()=>reject(new Error('Could not load PDF download library.')),{once:true});return;}
+    const script=document.createElement('script');script.src='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.3/html2pdf.bundle.min.js';script.async=true;script.dataset.html2pdfLoader='true';
+    script.onload=()=>window.html2pdf?resolve(window.html2pdf):reject(new Error('PDF library failed to initialize.'));
+    script.onerror=()=>reject(new Error('Could not load PDF download library. Please check your internet connection and try again.'));
+    document.head.appendChild(script);
+  });
+  const cleanup=()=>{if(frame.isConnected)frame.remove()};
+  loadPdfLibrary().then(async html2pdf=>{
+    const imgs=Array.from(frameDoc.images);
+    await Promise.all(imgs.map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.onload=resolve;img.onerror=resolve})));
+    if(frameDoc.fonts?.ready)await frameDoc.fonts.ready;
+    await new Promise(resolve=>setTimeout(resolve,180));
+    const page=frameDoc.body;
+    await html2pdf().set({
+      margin:[13,12,22,12],
+      filename:`${fileBaseName}.pdf`,
+      image:{type:'jpeg',quality:0.98},
+      html2canvas:{scale:2,useCORS:true,allowTaint:false,backgroundColor:'#ffffff',windowWidth:794,logging:false},
+      jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},
+      pagebreak:{mode:['css','legacy']}
+    }).from(page).save();
+  }).catch(error=>{
+    console.error('Invoice/quotation PDF download failed:',error);
+    window.alert(error?.message||'PDF download failed. Please try again.');
+  }).finally(()=>setTimeout(cleanup,500));
  }
-
  function openNew(type){resetForm();setDocType(type);setShowForm(true)}
  return <div className="billing-page"><div className="billing-toolbar"><div><h2>Quotation & Invoice Management</h2><p>Create branded quotations and invoices for all three companies.</p></div>{canCreate&&<div className="billing-actions"><button className="outline" onClick={()=>openNew('quotation')}>+ New Quotation</button><button className="primary" onClick={()=>openNew('invoice')}>+ New Invoice</button></div>}</div>
   <div className="billing-company-strip">{Object.values(BILLING_COMPANIES).map(c=><div className="billing-company-chip" key={c.key}><span style={{background:c.accent}}/>{c.name}</div>)}</div>
   {error&&<div className="error" style={{marginBottom:12}}>{error}</div>}
-  {showForm&&<section className="panel billing-form-panel"><div className="panel-head"><div><h3>Create {docType==='invoice'?'Invoice':'Quotation'}</h3><p>Company, client and item details</p></div><button className="outline" onClick={()=>setShowForm(false)}>Close</button></div><form onSubmit={saveDocument}><div className="billing-form-grid">
-   <label className="field"><span>Company</span><select value={companyKey} onChange={e=>setCompanyKey(e.target.value)}>{Object.values(BILLING_COMPANIES).map(c=><option key={c.key} value={c.key}>{c.name}</option>)}</select></label>
-   <label className="field"><span>Document Type</span><select value={docType} onChange={e=>setDocType(e.target.value)}><option value="quotation">Quotation</option><option value="invoice">Invoice</option></select></label>
+  {showForm&&<section className="panel billing-form-panel"><div className="panel-head"><div><h3>{editingDocId?'Edit':'Create'} {docType==='invoice'?'Invoice':'Quotation'}</h3><p>{editingDocId?'Update the saved document details. Document number will remain unchanged.':'Company, client and item details'}</p></div><button className="outline" onClick={()=>setShowForm(false)}>Close</button></div><form onSubmit={saveDocument}><div className="billing-form-grid">
+   <label className="field"><span>Company</span><select disabled={Boolean(editingDocId)} value={companyKey} onChange={e=>setCompanyKey(e.target.value)}>{Object.values(BILLING_COMPANIES).map(c=><option key={c.key} value={c.key}>{c.name}</option>)}</select></label>
+   <label className="field"><span>Document Type</span><select disabled={Boolean(editingDocId)} value={docType} onChange={e=>setDocType(e.target.value)}><option value="quotation">Quotation</option><option value="invoice">Invoice</option></select></label>
    <label className="field"><span>Client (optional link)</span><select value={clientId} onChange={e=>selectClient(e.target.value)}><option value="">Select client or type manually below</option>{clients.map(c=><option value={c.id} key={c.id}>{c.company_name}{c.contact_name?' — '+c.contact_name:''}</option>)}</select></label>
    <label className="field"><span>Project (optional)</span><select value={projectId} onChange={e=>selectProject(e.target.value)}><option value="">Select project</option>{projects.map(p=><option value={p.id} key={p.id}>{p.project_name}</option>)}</select></label>
    <label className="field"><span>Client Name *</span><input required value={clientName} onChange={e=>setClientName(e.target.value)}/></label><label className="field"><span>Phone</span><input value={clientPhone} onChange={e=>setClientPhone(e.target.value)}/></label>
@@ -675,8 +686,8 @@ function printDocument(doc){
   </div><div className="billing-items-head"><h3>Items / Job Details</h3><button type="button" className="outline" onClick={addItem}>+ Add Item</button></div><div className="billing-items-list">{items.map((item,i)=><div className="billing-item-row" key={i}><label className="field"><span>SL {i+1} · Description</span><input required value={item.description} onChange={e=>updateItem(i,'description',e.target.value)} placeholder="Sticker print / Wall branding"/></label><label className="field"><span>Size</span><input value={item.size} onChange={e=>updateItem(i,'size',e.target.value)} placeholder="2 x 13 ft"/></label><label className="field"><span>SFT</span><input type="number" min="0" step="0.01" value={item.sft} onChange={e=>updateItem(i,'sft',e.target.value)} placeholder="Optional"/></label><label className="field"><span>Qty</span><input type="number" min="0" step="1" value={item.qty} onChange={e=>updateItem(i,'qty',e.target.value)}/></label><label className="field"><span>Rate (৳)</span><input type="number" min="0" step="0.01" value={item.rate} onChange={e=>updateItem(i,'rate',e.target.value)}/></label><div className="billing-item-total"><small>Line Total</small><b>৳ {moneyBD((Number(item.sft)>0?Number(item.sft):1)*Number(item.qty||0)*Number(item.rate||0))}</b><button type="button" className="danger-btn" disabled={items.length===1} onClick={()=>setItems(rows=>rows.filter((_,j)=>j!==i))}>Remove</button></div></div>)}</div>
   <div className="billing-bottom-grid"><div className="field"><span>Discount (৳)</span><input type="number" min="0" value={discount} onChange={e=>setDiscount(e.target.value)}/></div>{docType==='invoice'?<><div className="field"><span>Advance / Total Paid (৳)</span><input type="number" min="0" value={paid} onChange={e=>{setPaid(e.target.value);setAdvance(e.target.value)}}/></div><div className="field"><span>Payment Date</span><input type="date" value={paymentDate} onChange={e=>setPaymentDate(e.target.value)}/></div><div className="field"><span>Payment Method</span><select value={paymentMethod} onChange={e=>setPaymentMethod(e.target.value)}><option>Cash</option><option>Bank Transfer</option><option>Mobile Banking</option><option>Cheque</option><option>Other</option></select></div><div className="field"><span>Other Due (৳)</span><input type="number" min="0" value={otherDue} onChange={e=>setOtherDue(e.target.value)}/></div></>:<div className="field"><span>Advance Received (৳)</span><input type="number" min="0" max={net} step="0.01" value={advance} onChange={e=>setAdvance(e.target.value)} placeholder="Enter advance amount"/></div>}</div>
   <div className="billing-summary"><div><span>Gross Total</span><b>৳ {moneyBD(gross)}</b></div><div><span>Discount</span><b>৳ {moneyBD(discount)}</b></div><div><span>Net Total</span><b>৳ {moneyBD(net)}</b></div>{docType==='invoice'?<><div><span>Total Paid</span><b>৳ {moneyBD(totalPaid)}</b></div><div><span>Due</span><b>৳ {moneyBD(due)}</b></div><div><span>Total Current Due</span><b>৳ {moneyBD(currentDue)}</b></div></>:<><div><span>Advance Received</span><b>৳ {moneyBD(advance)}</b></div><div><span>Balance Due</span><b>৳ {moneyBD(due)}</b></div></>}</div>
-  <label className="field billing-wide"><span>Note / Terms</span><textarea value={notes} onChange={e=>setNotes(e.target.value)} rows="2" placeholder="Optional notes or quotation terms"/></label><div className="billing-form-footer"><span>Prepared By: <b>{currentUser}</b> · Date & document number will be generated automatically.</span><button className="primary" disabled={saving}>{saving?'Saving…':`Save ${docType==='invoice'?'Invoice':'Quotation'}`}</button></div></form></section>}
-  <section className="panel"><div className="panel-head"><div><h3>Saved Documents</h3><p>Latest 100 quotations and invoices</p></div><button className="outline" onClick={refresh}>Refresh</button></div>{loading?<p>Loading documents…</p>:docs.length?<div className="table-wrap"><table><thead><tr><th>DOCUMENT</th><th>COMPANY</th><th>CLIENT</th><th>DATE</th><th>NET TOTAL</th><th>DUE</th><th>ACTION</th></tr></thead><tbody>{docs.map(d=><tr key={d.id}><td><b>{d.document_number}</b><small>{d.document_type==='invoice'?'Invoice':'Quotation'}</small></td><td>{d.company_name||d.company_snapshot?.name||BILLING_COMPANIES[d.company_key]?.name}</td><td>{d.client_name}</td><td>{d.document_date}</td><td>৳ {moneyBD(d.net_total)}</td><td>৳ {moneyBD(d.current_due??d.due)}</td><td><div style={{display:'flex',gap:6,flexWrap:'wrap'}}><button className="outline" onClick={()=>printDocument(d)}><Printer size={14}/> Print / PDF</button>{isSuperAdmin&&<button className="danger-btn" onClick={()=>deleteBillingDocument(d)} disabled={saving}><Trash2 size={14}/> Delete</button>}</div></td></tr>)}</tbody></table></div>:<Empty text="No quotations or invoices created yet."/>}</section>
+  <label className="field billing-wide"><span>Note / Terms</span><textarea value={notes} onChange={e=>setNotes(e.target.value)} rows="2" placeholder="Optional notes or quotation terms"/></label><div className="billing-form-footer"><span>Prepared By: <b>{currentUser}</b> · {editingDocId?'Existing document number will be kept.':'Date & document number will be generated automatically.'}</span><button className="primary" disabled={saving}>{saving?(editingDocId?'Updating…':'Saving…'):`${editingDocId?'Update':'Save'} ${docType==='invoice'?'Invoice':'Quotation'}`}</button></div></form></section>}
+  <section className="panel"><div className="panel-head"><div><h3>Saved Documents</h3><p>Latest 100 quotations and invoices</p></div><button className="outline" onClick={refresh}>Refresh</button></div>{loading?<p>Loading documents…</p>:docs.length?<div className="table-wrap"><table><thead><tr><th>DOCUMENT</th><th>COMPANY</th><th>CLIENT</th><th>DATE</th><th>NET TOTAL</th><th>DUE</th><th>ACTION</th></tr></thead><tbody>{docs.map(d=><tr key={d.id}><td><b>{d.document_number}</b><small>{d.document_type==='invoice'?'Invoice':'Quotation'}</small></td><td>{d.company_name||d.company_snapshot?.name||BILLING_COMPANIES[d.company_key]?.name}</td><td>{d.client_name}</td><td>{d.document_date}</td><td>৳ {moneyBD(d.net_total)}</td><td>৳ {moneyBD(d.current_due??d.due)}</td><td><div style={{display:'flex',gap:6,flexWrap:'wrap'}}><button className="outline" onClick={()=>printDocument(d)}><Printer size={14}/> Print / PDF</button>{canCreate&&<button className="outline" onClick={()=>editBillingDocument(d)} disabled={saving}><Pencil size={14}/> Edit</button>}{isSuperAdmin&&<button className="danger-btn" onClick={()=>deleteBillingDocument(d)} disabled={saving}><Trash2 size={14}/> Delete</button>}</div></td></tr>)}</tbody></table></div>:<Empty text="No quotations or invoices created yet."/>}</section>
  </div>
 }
 function numberToWordsBD(num){
