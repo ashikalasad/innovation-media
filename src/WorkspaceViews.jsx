@@ -56,16 +56,7 @@ export function TasksView({supabase,projects=[],employees=[],userId,canManage=fa
    const status=String(p?.status||'').trim().toLowerCase();
    return label==='waiting for client approval'||status==='client_approval'||status==='waiting for client approval';
   });
-  // Cancelled projects must not generate or retain visible To Do tasks.
-  // Keep standalone tasks (without a linked project) unchanged.
-  const activeProjectTasks=normalized.filter(task=>{
-   const project=projectById.get(String(task.project_id||''));
-   if(!project)return true;
-   const status=String(project.status||'').trim().toLowerCase();
-   const label=String(project.status_label||'').trim().toLowerCase();
-   return status!=='cancelled'&&!status.includes('cancel')&&!label.includes('cancel');
-  });
-  const normalizedWithProjectStatus=activeProjectTasks.map(task=>{
+  const normalizedWithProjectStatus=normalized.map(task=>{
    const project=projectById.get(String(task.project_id||''));
    const label=String(project?.status_label||'').trim().toLowerCase();
    const status=String(project?.status||'').trim().toLowerCase();
@@ -127,6 +118,7 @@ export function TasksView({supabase,projects=[],employees=[],userId,canManage=fa
       const time=statusChange?.created_at?new Date(statusChange.created_at):null;
       if(!time||Number.isNaN(time.getTime())||time.getTime()<cutoff) continue;
       rows.push([
+        rows.length+1,
         project?.project_name||'',
         latestStatus,
         time.toLocaleString('en-GB',{timeZone:'Asia/Dhaka'}),
@@ -136,7 +128,8 @@ export function TasksView({supabase,projects=[],employees=[],userId,canManage=fa
         project?.client_reference_name||''
       ]);
     }
-    rows.sort((a,b)=>String(a[0]).localeCompare(String(b[0])));
+    rows.sort((a,b)=>String(a[1]).localeCompare(String(b[1])));
+    rows.forEach((r,i)=>r[0]=i+1);
     const workbook=new ExcelJS.Workbook();
     workbook.creator='Innovation Media';
     workbook.subject='Project status report';
@@ -144,59 +137,90 @@ export function TasksView({supabase,projects=[],employees=[],userId,canManage=fa
     workbook.created=new Date();
     const sheet=workbook.addWorksheet('Project Status',{
       pageSetup:{paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,
-        margins:{left:0.25,right:0.25,top:0.45,bottom:0.35,header:0.2,footer:0.2},
+        margins:{left:0.22,right:0.22,top:0.35,bottom:0.35,header:0.15,footer:0.15},
         horizontalDpi:300,verticalDpi:300}
     });
     sheet.columns=[
-      {header:'Project',key:'project',width:25},
-      {header:'Last Status',key:'status',width:17},
+      {header:'#',key:'serial',width:5},
+      {header:'Project',key:'project',width:29},
+      {header:'Last Status',key:'status',width:19},
       {header:'Last Status Updated (Bangladesh Time)',key:'updated',width:31},
-      {header:'Assigned Designer',key:'designer',width:21},
-      {header:'Assigned Pasting',key:'pasting',width:19},
-      {header:'Assigned Marketing Officer',key:'marketing',width:26},
-      {header:'Client Reference',key:'client',width:23}
+      {header:'Assigned Designer',key:'designer',width:23},
+      {header:'Assigned Pasting',key:'pasting',width:23},
+      {header:'Assigned Marketing Officer',key:'marketing',width:28},
+      {header:'Client Reference',key:'client',width:25}
     ];
-    sheet.mergeCells('A1:G1');
-    sheet.getCell('A1').value='INNOVATION MEDIA | PROJECT STATUS REPORT';
-    sheet.getRow(1).height=32;
-    sheet.getCell('A1').font={name:'Aptos Display',size:16,bold:true,color:{argb:'FFFFFFFF'}};
-    sheet.getCell('A1').fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF17365D'}};
-    sheet.getCell('A1').alignment={vertical:'middle',horizontal:'left'};
-    sheet.mergeCells('A2:G2');
-    sheet.getCell('A2').value=`Last 7 days status overview • Exported ${new Date().toLocaleString('en-GB',{timeZone:'Asia/Dhaka'})} (Bangladesh Time)`;
-    sheet.getRow(2).height=23;
-    sheet.getCell('A2').font={name:'Aptos',size:9,italic:true,color:{argb:'FF53657D'}};
-    sheet.getCell('A2').fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFEAF0F7'}};
-    sheet.getCell('A2').alignment={vertical:'middle'};
-    sheet.getRow(3).height=8;
-    const header=sheet.getRow(4);
-    header.values=sheet.columns.map(c=>c.header);
-    header.height=34;
-    header.eachCell(cell=>{
-      cell.font={name:'Aptos',size:10,bold:true,color:{argb:'FFFFFFFF'}};
-      cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFF28C28'}};
-      cell.alignment={vertical:'middle',horizontal:'center',wrapText:true};
-      cell.border={bottom:{style:'thin',color:{argb:'FFD7E0EA'}}};
+    const navy='FF123E70', orange='FFF07800', pale='FFE8F0FA', white='FFFFFFFF', ink='FF14243A';
+    sheet.mergeCells('A1:H1');
+    sheet.getCell('A1').value='INNOVATION MEDIA';
+    sheet.getRow(1).height=31;
+    sheet.getCell('A1').font={name:'Aptos Display',size:19,bold:true,color:{argb:white}};
+    sheet.getCell('A1').fill={type:'pattern',pattern:'solid',fgColor:{argb:navy}};
+    sheet.getCell('A1').alignment={vertical:'middle',horizontal:'center'};
+    sheet.mergeCells('A2:H2');
+    sheet.getCell('A2').value='PROJECT STATUS REPORT';
+    sheet.getRow(2).height=35;
+    sheet.getCell('A2').font={name:'Aptos Display',size:20,bold:true,color:{argb:white}};
+    sheet.getCell('A2').fill={type:'pattern',pattern:'solid',fgColor:{argb:navy}};
+    sheet.getCell('A2').alignment={vertical:'middle',horizontal:'center'};
+    sheet.getCell('A2').border={bottom:{style:'medium',color:{argb:orange}}};
+    sheet.mergeCells('A3:D3');
+    sheet.mergeCells('E3:H3');
+    const exported=new Date().toLocaleString('en-GB',{timeZone:'Asia/Dhaka'});
+    sheet.getCell('A3').value='▦  Last 7 days status overview';
+    sheet.getCell('E3').value=`▦  Exported: ${exported} (Bangladesh Time)`;
+    sheet.getRow(3).height=27;
+    ['A3','E3'].forEach(ref=>{
+      const c=sheet.getCell(ref);
+      c.font={name:'Aptos',size:10,bold:true,color:{argb:ink}};
+      c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFF0F5FC'}};
+      c.alignment={vertical:'middle',horizontal:'center'};
     });
+    sheet.getRow(4).height=7;
+    const header=sheet.getRow(5);
+    header.values=sheet.columns.map(c=>c.header);
+    header.height=39;
+    header.eachCell(cell=>{
+      cell.font={name:'Aptos',size:10,bold:true,color:{argb:white}};
+      cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:orange}};
+      cell.alignment={vertical:'middle',horizontal:'center',wrapText:true};
+      cell.border={top:{style:'thin',color:{argb:white}},bottom:{style:'medium',color:{argb:'FFD85F00'}},left:{style:'thin',color:{argb:'FFFFA34D'}},right:{style:'thin',color:{argb:'FFFFA34D'}}};
+    });
+    const statusColor=value=>{
+      const s=String(value||'').toLowerCase();
+      if(s.includes('hold'))return {fill:'FFFFE2B8',font:'FF9A4B00'};
+      if(s.includes('approval'))return {fill:'FFD9F2E2',font:'FF087A35'};
+      if(s.includes('design'))return {fill:'FFDCEBFA',font:'FF1265A8'};
+      if(s.includes('past'))return {fill:'FFEEDDF7',font:'FF7936A5'};
+      if(s.includes('cancel'))return {fill:'FFFFE0E0',font:'FFB42318'};
+      return {fill:'FFE5EAF1',font:'FF34445A'};
+    };
     if(rows.length){
       rows.forEach((values,index)=>{
         const row=sheet.addRow(values);
-        row.height=25;
-        row.eachCell(cell=>{
-          cell.font={name:'Aptos',size:10,color:{argb:'FF243247'}};
-          cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:index%2?'FFF3F6FA':'FFFFFFFF'}};
-          cell.alignment={vertical:'middle',wrapText:true};
-          cell.border={bottom:{style:'thin',color:{argb:'FFE1E7EF'}}};
+        row.height=27;
+        row.eachCell((cell,col)=>{
+          cell.font={name:'Aptos',size:10,color:{argb:ink},bold:col===2};
+          cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:index%2?pale:white}};
+          cell.alignment={vertical:'middle',horizontal:col===1||col===3||col===4?'center':'left',wrapText:true};
+          cell.border={top:{style:'hair',color:{argb:'FFD6E0EC'}},bottom:{style:'thin',color:{argb:'FFD6E0EC'}},left:{style:'thin',color:{argb:'FFE2E9F2'}},right:{style:'thin',color:{argb:'FFE2E9F2'}}};
         });
+        const st= statusColor(values[2]);
+        const cell=row.getCell(3);
+        cell.font={name:'Aptos',size:10,bold:true,color:{argb:st.font}};
+        cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:st.fill}};
+        cell.alignment={vertical:'middle',horizontal:'center'};
       });
     } else {
-      sheet.mergeCells('A5:G5');
-      sheet.getCell('A5').value='No project status updates found in the last 7 days.';
-      sheet.getCell('A5').font={italic:true,color:{argb:'FF68788C'}};
+      sheet.mergeCells('A6:H6');
+      sheet.getCell('A6').value='No project status updates found in the last 7 days.';
+      sheet.getCell('A6').alignment={horizontal:'center',vertical:'middle'};
     }
-    sheet.autoFilter={from:'A4',to:'G'+Math.max(4,rows.length+4)};
-    sheet.views=[{state:'frozen',ySplit:4,topLeftCell:'A5'}];
-    sheet.pageSetup.printArea=`A1:G${Math.max(5,rows.length+4)}`;
+    sheet.autoFilter={from:'A5',to:'H'+Math.max(5,rows.length+5)};
+    sheet.views=[{state:'frozen',ySplit:5,topLeftCell:'A6'}];
+    sheet.pageSetup.printArea=`A1:H${Math.max(6,rows.length+5)}`;
+    sheet.pageSetup.horizontalCentered=true;
+    sheet.pageSetup.fitToPage=true;
     const buffer=await workbook.xlsx.writeBuffer();
     const blob=new Blob([buffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
     const url=URL.createObjectURL(blob);
