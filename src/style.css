@@ -2266,3 +2266,47 @@ html, body, #root {
   .dashboard-stats .stat-note{font-size:9px!important}
   .dashboard-stats>.stat:nth-child(5){grid-column:1/-1}
 }
+
+/* Dashboard spacing — selectors follow the actual JSX hierarchy in main.jsx.
+   .dashboard-overview-row and .dashboard-v2 are siblings inside .content;
+   stats and analytics are children of .dashboard-v2. Keep every vertical gap
+   consistent without changing component dimensions or any feature. */
+@media (min-width: 701px) {
+  .content:has(> .dashboard-overview-row + .dashboard-v2) {
+    padding-top: 12px !important;
+  }
+  .content:has(> .dashboard-overview-row + .dashboard-v2) > .dashboard-overview-row {
+    margin-top: 0 !important;
+    margin-bottom: 12px !important;
+  }
+  .content:has(> .dashboard-overview-row + .dashboard-v2) > .dashboard-v2 {
+    gap: 12px !important;
+  }
+}
+
+
+/* Final dashboard alignment refinement:
+   Keep the vertical rhythm identical between the topbar, overview row,
+   KPI cards and analytics row. Remove the legacy KPI bottom margin which
+   was being added on top of the dashboard flex gap. */
+@media (min-width: 701px) {
+  .app .content:has(> .dashboard-overview-row + .dashboard-v2) {
+    padding-top: 16px !important;
+  }
+  .app .content:has(> .dashboard-overview-row + .dashboard-v2) > .dashboard-overview-row {
+    margin-top: 0 !important;
+    margin-bottom: 16px !important;
+  }
+  .app .content:has(> .dashboard-overview-row + .dashboard-v2) > .dashboard-v2 {
+    gap: 16px !important;
+  }
+  .app .content:has(> .dashboard-overview-row + .dashboard-v2) .dashboard-v2 > .dashboard-stats {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+  }
+  .app .content:has(> .dashboard-overview-row + .dashboard-v2) .dashboard-v2 > .dashboard-analytics-grid,
+  .app .content:has(> .dashboard-overview-row + .dashboard-v2) .dashboard-v2 > .dashboard-lower-grid {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+  }
+}
