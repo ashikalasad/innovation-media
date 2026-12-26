@@ -2283,3 +2283,30 @@ html, body, #root {
     gap: 12px !important;
   }
 }
+
+
+/* Final dashboard alignment refinement:
+   Keep the vertical rhythm identical between the topbar, overview row,
+   KPI cards and analytics row. Remove the legacy KPI bottom margin which
+   was being added on top of the dashboard flex gap. */
+@media (min-width: 701px) {
+  .app .content:has(> .dashboard-overview-row + .dashboard-v2) {
+    padding-top: 16px !important;
+  }
+  .app .content:has(> .dashboard-overview-row + .dashboard-v2) > .dashboard-overview-row {
+    margin-top: 0 !important;
+    margin-bottom: 16px !important;
+  }
+  .app .content:has(> .dashboard-overview-row + .dashboard-v2) > .dashboard-v2 {
+    gap: 16px !important;
+  }
+  .app .content:has(> .dashboard-overview-row + .dashboard-v2) .dashboard-v2 > .dashboard-stats {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+  }
+  .app .content:has(> .dashboard-overview-row + .dashboard-v2) .dashboard-v2 > .dashboard-analytics-grid,
+  .app .content:has(> .dashboard-overview-row + .dashboard-v2) .dashboard-v2 > .dashboard-lower-grid {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+  }
+}
