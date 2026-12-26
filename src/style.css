@@ -2314,3 +2314,34 @@ html, body, #root {
     margin-top: 0 !important;
   }
 }
+
+
+/* FINAL DASHBOARD SPACING FIX
+   The dashboard is a flex-column stack. Use its actual stack gap rather than
+   zeroing the gap and relying on direct-child margin selectors.
+   Keep the overview row, KPI row and analytics row separate. */
+@media (min-width: 701px) {
+  .content:has(.dashboard-v2) {
+    padding-top: 10px !important;
+  }
+  .content:has(.dashboard-v2) > .page-head {
+    margin-bottom: 8px !important;
+  }
+  .dashboard-v2 {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+    row-gap: 12px !important;
+  }
+  .dashboard-v2 .dashboard-overview-row {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+  }
+  .dashboard-v2 .dashboard-stats {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+  }
+  .dashboard-v2 .dashboard-analytics-grid {
+    margin-top: 0 !important;
+  }
+}
