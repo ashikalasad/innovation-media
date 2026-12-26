@@ -2345,3 +2345,29 @@ html, body, #root {
     margin-top: 0 !important;
   }
 }
+
+
+/* FINAL OVERRIDE — Dashboard spacing only.
+   Uniform compact spacing between header, overview, KPI cards and analytics.
+   Keep every section distinct; do not alter component dimensions or features. */
+@media (min-width: 701px) {
+  .app .content:has(.dashboard-v2) {
+    padding-top: 6px !important;
+  }
+  .app .content:has(.dashboard-v2) > .page-head {
+    margin-bottom: 6px !important;
+  }
+  .app .content .dashboard-v2 {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+    row-gap: 6px !important;
+  }
+  .app .content .dashboard-v2 > .dashboard-overview-row,
+  .app .content .dashboard-v2 > .dashboard-stats,
+  .app .content .dashboard-v2 > .dashboard-analytics-grid,
+  .app .content .dashboard-v2 > .dashboard-lower-grid {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+  }
+}
