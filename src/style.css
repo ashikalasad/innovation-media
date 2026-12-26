@@ -2165,9 +2165,9 @@ html, body, #root {
 
 
 /* Innovation Media Digital V-Card — Illustrator master artwork */
-@font-face{font-family:'IM Anton';src:url('/fonts/Anton-Regular.ttf') format('truetype');font-style:normal;font-weight:400;font-display:swap}
-@font-face{font-family:'IM Animal Chariot';src:url('/fonts/Animal Chariot.ttf') format('truetype');font-style:normal;font-weight:400;font-display:swap}
-@font-face{font-family:'IM Arial';src:url('/fonts/arial.ttf') format('truetype');font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:'IM Anton';src:url('/fonts/Anton-Regular.ttf') format('truetype');font-style:normal;font-weight:400 900;font-display:block}
+@font-face{font-family:'IM Animal Chariot';src:url('/fonts/Animal%20Chariot.ttf') format('truetype');font-style:normal;font-weight:400;font-display:block}
+@font-face{font-family:'IM Arial';src:url('/fonts/arial.ttf') format('truetype');font-style:normal;font-weight:400 900;font-display:block}
 .im-public-vcard{width:min(760px,100%);margin:0 auto;padding:18px 18px 0;background:#f7f9fd;color:#10264a;min-height:100vh;overflow-y:auto;font-family:'IM Arial',Arial,sans-serif}
 .im-vcard-artboard{position:relative;width:100%;aspect-ratio:1080/1350;overflow:hidden;isolation:isolate}
 .im-vcard-master-art{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:fill;z-index:0}
@@ -2179,8 +2179,17 @@ html, body, #root {
 .im-vcard-art-designation{position:absolute;z-index:2;left:17.72%;top:86.42%;max-width:42%;color:#fff;font-family:'IM Arial',Arial,sans-serif;font-weight:700;font-size:clamp(12px,2.45cqw,26px);line-height:1.12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .im-vcard-art-department{position:absolute;z-index:2;left:17.72%;top:89.05%;max-width:43%;color:#fff;font-family:'IM Arial',Arial,sans-serif;font-size:clamp(9px,1.65cqw,18px);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .im-vcard-art-employee-label{position:absolute;z-index:2;left:61.6%;top:84.98%;color:#fff;font-family:'IM Arial',Arial,sans-serif;font-size:clamp(8px,1.35cqw,15px);line-height:1.1;white-space:nowrap;text-transform:uppercase}
-.im-vcard-art-employee-id{position:absolute;z-index:2;left:61.6%;top:88.15%;max-width:34%;color:#fff;font-family:'IM Arial',Arial,sans-serif;font-weight:700;font-size:clamp(11px,2.35cqw,25px);line-height:1.12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.im-vcard-art-employee-id{position:absolute;z-index:2;left:61.6%;top:88.15%;width:32.5%;max-width:32.5%;box-sizing:border-box;color:#fff;font-family:'IM Arial',Arial,sans-serif;font-weight:700;font-size:clamp(8px,1.72cqw,18px);line-height:1.08;white-space:normal;overflow-wrap:anywhere;word-break:break-word;letter-spacing:-.025em;overflow:hidden;text-overflow:clip}
 .im-vcard-social{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px;margin:18px 0}
 .im-vcard-social a{font-family:'IM Arial',Arial,sans-serif}
 @container (max-width:520px){.im-vcard-art-first{font-size:12cqw}.im-vcard-art-last{font-size:8.4cqw}.im-vcard-art-designation{font-size:2.35cqw}.im-vcard-art-department{font-size:1.6cqw}.im-vcard-art-employee-label{font-size:1.25cqw}.im-vcard-art-employee-id{font-size:2.1cqw}}
 @media(max-width:560px){.im-public-vcard{padding:8px 8px 0}.im-vcard-art-first{font-size:12cqw}.im-vcard-art-last{font-size:8.3cqw}.im-vcard-art-designation{font-size:2.35cqw}.im-vcard-art-department{font-size:1.6cqw}.im-vcard-art-employee-label{font-size:1.25cqw}.im-vcard-art-employee-id{font-size:2.05cqw}.im-vcard-social{gap:8px;margin:12px 0}.im-vcard-social a{min-height:68px}}
+
+/* Digital V-card transparent PNG uploader */
+.im-vcard-photo-upload-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px;border:1px dashed #cbd6e5;border-radius:12px;background:#f8faff}
+.im-vcard-photo-upload-row>img{width:76px;height:88px;object-fit:contain;background:linear-gradient(45deg,#edf1f7 25%,transparent 25%,transparent 75%,#edf1f7 75%),linear-gradient(45deg,#edf1f7 25%,#fff 25%,#fff 75%,#edf1f7 75%);background-size:12px 12px;background-position:0 0,6px 6px;border-radius:8px}
+.im-vcard-file-label{position:relative;display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;cursor:pointer}
+.im-vcard-file-label input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.im-vcard-photo-upload-row small{color:#71819a;flex:1 1 180px}
+.im-vcard-footer{background:#082342}
+@media(max-width:520px){.im-vcard-art-employee-id{font-size:1.65cqw;line-height:1.05;width:32%;max-width:32%;left:61.6%}}
