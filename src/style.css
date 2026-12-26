@@ -2267,107 +2267,19 @@ html, body, #root {
   .dashboard-stats>.stat:nth-child(5){grid-column:1/-1}
 }
 
-
-/* Dashboard-only vertical gap reduction — no feature or component changes */
+/* Dashboard spacing — selectors follow the actual JSX hierarchy in main.jsx.
+   .dashboard-overview-row and .dashboard-v2 are siblings inside .content;
+   stats and analytics are children of .dashboard-v2. Keep every vertical gap
+   consistent without changing component dimensions or any feature. */
 @media (min-width: 701px) {
-  .content:has(.dashboard-v2) {
-    padding-top: 10px !important;
-  }
-  .content:has(.dashboard-v2) > .page-head {
-    margin-bottom: 8px !important;
-  }
-  .dashboard-v2 {
-    gap: 10px !important;
-  }
-  .dashboard-overview-row {
-    margin-bottom: 0 !important;
-  }
-  .dashboard-welcome-card {
-    margin-bottom: 0 !important;
-  }
-  .dashboard-stats {
-    margin-top: 0 !important;
-    margin-bottom: 0 !important;
-  }
-}
-
-
-/* Dashboard spacing correction v2:
-   Keep the three main vertical separations equal and prevent section overlap.
-   Only dashboard spacing is adjusted; card sizing, chart geometry and features remain unchanged. */
-@media (min-width: 701px) {
-  .content:has(.dashboard-v2) {
+  .content:has(> .dashboard-overview-row + .dashboard-v2) {
     padding-top: 12px !important;
   }
-  .dashboard-v2 {
-    row-gap: 0 !important;
-  }
-  .dashboard-v2 > .dashboard-overview-row {
+  .content:has(> .dashboard-overview-row + .dashboard-v2) > .dashboard-overview-row {
     margin-top: 0 !important;
     margin-bottom: 12px !important;
   }
-  .dashboard-v2 > .dashboard-stats {
-    margin-top: 0 !important;
-    margin-bottom: 12px !important;
-  }
-  .dashboard-v2 > .dashboard-lower-grid {
-    margin-top: 0 !important;
-  }
-}
-
-
-/* FINAL DASHBOARD SPACING FIX
-   The dashboard is a flex-column stack. Use its actual stack gap rather than
-   zeroing the gap and relying on direct-child margin selectors.
-   Keep the overview row, KPI row and analytics row separate. */
-@media (min-width: 701px) {
-  .content:has(.dashboard-v2) {
-    padding-top: 10px !important;
-  }
-  .content:has(.dashboard-v2) > .page-head {
-    margin-bottom: 8px !important;
-  }
-  .dashboard-v2 {
-    display: flex !important;
-    flex-direction: column !important;
+  .content:has(> .dashboard-overview-row + .dashboard-v2) > .dashboard-v2 {
     gap: 12px !important;
-    row-gap: 12px !important;
-  }
-  .dashboard-v2 .dashboard-overview-row {
-    margin-top: 0 !important;
-    margin-bottom: 0 !important;
-  }
-  .dashboard-v2 .dashboard-stats {
-    margin-top: 0 !important;
-    margin-bottom: 0 !important;
-  }
-  .dashboard-v2 .dashboard-analytics-grid {
-    margin-top: 0 !important;
-  }
-}
-
-
-/* FINAL OVERRIDE — Dashboard spacing only.
-   Uniform compact spacing between header, overview, KPI cards and analytics.
-   Keep every section distinct; do not alter component dimensions or features. */
-@media (min-width: 701px) {
-  .app .content:has(.dashboard-v2) {
-    padding-top: 6px !important;
-  }
-  .app .content:has(.dashboard-v2) > .page-head {
-    margin-bottom: 6px !important;
-  }
-  .app .content .dashboard-v2 {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 6px !important;
-    row-gap: 6px !important;
-  }
-  .app .content .dashboard-v2 > .dashboard-overview-row,
-  .app .content .dashboard-v2 > .dashboard-stats,
-  .app .content .dashboard-v2 > .dashboard-analytics-grid,
-  .app .content .dashboard-v2 > .dashboard-lower-grid {
-    margin-top: 0 !important;
-    margin-bottom: 0 !important;
   }
 }
