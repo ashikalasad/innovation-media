@@ -2184,3 +2184,51 @@ html, body, #root {
 .im-vcard-social a{font-family:'IM Arial',Arial,sans-serif}
 @container (max-width:520px){.im-vcard-art-first{font-size:12cqw}.im-vcard-art-last{font-size:8.4cqw}.im-vcard-art-designation{font-size:2.35cqw}.im-vcard-art-department{font-size:1.6cqw}.im-vcard-art-employee-label{font-size:1.25cqw}.im-vcard-art-employee-id{font-size:2.1cqw}}
 @media(max-width:560px){.im-public-vcard{padding:8px 8px 0}.im-vcard-art-first{font-size:12cqw}.im-vcard-art-last{font-size:8.3cqw}.im-vcard-art-designation{font-size:2.35cqw}.im-vcard-art-department{font-size:1.6cqw}.im-vcard-art-employee-label{font-size:1.25cqw}.im-vcard-art-employee-id{font-size:2.05cqw}.im-vcard-social{gap:8px;margin:12px 0}.im-vcard-social a{min-height:68px}}
+
+
+/* Final V-card alignment correction: lift bottom identity block and contain Employee ID */
+.im-vcard-art-designation{
+  top:83.7% !important;
+  left:17.72%;
+  max-width:42%;
+  line-height:1.08;
+}
+.im-vcard-art-department{
+  top:86.35% !important;
+  left:17.72%;
+  max-width:43%;
+  line-height:1.1;
+}
+.im-vcard-art-employee-label{
+  top:82.65% !important;
+  left:61.6%;
+  max-width:31%;
+  white-space:normal;
+  line-height:1.05;
+}
+.im-vcard-art-employee-id{
+  top:85.35% !important;
+  left:61.6%;
+  width:31.5% !important;
+  max-width:31.5% !important;
+  box-sizing:border-box;
+  font-size:clamp(8px,1.75cqw,18px) !important;
+  line-height:1.04 !important;
+  white-space:normal !important;
+  overflow-wrap:anywhere !important;
+  word-break:break-word !important;
+  overflow:hidden !important;
+  text-overflow:clip !important;
+}
+@container (max-width:520px){
+  .im-vcard-art-designation{top:83.7% !important;font-size:2.2cqw}
+  .im-vcard-art-department{top:86.35% !important;font-size:1.55cqw}
+  .im-vcard-art-employee-label{top:82.65% !important;font-size:1.2cqw}
+  .im-vcard-art-employee-id{top:85.35% !important;font-size:1.6cqw !important;width:31.5% !important;max-width:31.5% !important}
+}
+@media(max-width:560px){
+  .im-vcard-art-designation{top:83.7% !important;font-size:2.2cqw}
+  .im-vcard-art-department{top:86.35% !important;font-size:1.55cqw}
+  .im-vcard-art-employee-label{top:82.65% !important;font-size:1.2cqw}
+  .im-vcard-art-employee-id{top:85.35% !important;font-size:1.6cqw !important;width:31.5% !important;max-width:31.5% !important}
+}
