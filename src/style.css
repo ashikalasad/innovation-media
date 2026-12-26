@@ -2266,3 +2266,27 @@ html, body, #root {
   .dashboard-stats .stat-note{font-size:9px!important}
   .dashboard-stats>.stat:nth-child(5){grid-column:1/-1}
 }
+
+
+/* Dashboard-only vertical gap reduction — no feature or component changes */
+@media (min-width: 701px) {
+  .content:has(.dashboard-v2) {
+    padding-top: 10px !important;
+  }
+  .content:has(.dashboard-v2) > .page-head {
+    margin-bottom: 8px !important;
+  }
+  .dashboard-v2 {
+    gap: 10px !important;
+  }
+  .dashboard-overview-row {
+    margin-bottom: 0 !important;
+  }
+  .dashboard-welcome-card {
+    margin-bottom: 0 !important;
+  }
+  .dashboard-stats {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+  }
+}
