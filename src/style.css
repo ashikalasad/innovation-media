@@ -2290,3 +2290,27 @@ html, body, #root {
     margin-bottom: 0 !important;
   }
 }
+
+
+/* Dashboard spacing correction v2:
+   Keep the three main vertical separations equal and prevent section overlap.
+   Only dashboard spacing is adjusted; card sizing, chart geometry and features remain unchanged. */
+@media (min-width: 701px) {
+  .content:has(.dashboard-v2) {
+    padding-top: 12px !important;
+  }
+  .dashboard-v2 {
+    row-gap: 0 !important;
+  }
+  .dashboard-v2 > .dashboard-overview-row {
+    margin-top: 0 !important;
+    margin-bottom: 12px !important;
+  }
+  .dashboard-v2 > .dashboard-stats {
+    margin-top: 0 !important;
+    margin-bottom: 12px !important;
+  }
+  .dashboard-v2 > .dashboard-lower-grid {
+    margin-top: 0 !important;
+  }
+}
