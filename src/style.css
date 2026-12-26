@@ -2232,3 +2232,37 @@ html, body, #root {
   .im-vcard-art-employee-label{top:83.7% !important;font-size:1.2cqw}
   .im-vcard-art-employee-id{top:86.35% !important;font-size:1.6cqw !important;width:31.5% !important;max-width:31.5% !important}
 }
+
+
+/* Final requested Dashboard fix: five KPI cards fill the complete row */
+.dashboard-stats{
+  grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  gap:13px!important;
+}
+.dashboard-stats>.stat{
+  min-width:0!important;
+  min-height:112px!important;
+  padding:15px 16px!important;
+  grid-template-columns:42px minmax(0,1fr)!important;
+  column-gap:12px!important;
+}
+.dashboard-stats .stat-icon{
+  width:42px!important;
+  height:42px!important;
+  flex-basis:42px!important;
+}
+.dashboard-stats .stat-label{font-size:11px!important}
+.dashboard-stats .stat-value{font-size:24px!important}
+.dashboard-stats .stat-note{font-size:9.5px!important}
+@media(max-width:1200px){
+  .dashboard-stats{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media(max-width:700px){
+  .dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+  .dashboard-stats>.stat{min-height:104px!important;padding:13px 12px!important;grid-template-columns:36px minmax(0,1fr)!important;column-gap:9px!important}
+  .dashboard-stats .stat-icon{width:36px!important;height:36px!important;flex-basis:36px!important}
+  .dashboard-stats .stat-label{font-size:10px!important}
+  .dashboard-stats .stat-value{font-size:21px!important}
+  .dashboard-stats .stat-note{font-size:9px!important}
+  .dashboard-stats>.stat:nth-child(5){grid-column:1/-1}
+}
