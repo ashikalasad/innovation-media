@@ -947,7 +947,7 @@ function PublicEmployeeProfile(){
  const fullName=[profile.first_name,profile.last_name].filter(Boolean).join(' ')||'Team Member';
  const firstName=profile.first_name||fullName.split(' ')[0];
  const lastName=profile.last_name||fullName.split(' ').slice(1).join(' ');
- const links=[['Email',profile.email?`mailto:${profile.email}`:'','✉'],['Facebook',profile.facebook,'f'],['Instagram',profile.instagram,'◎'],['LinkedIn',profile.linkedin,'in'],['Behance',profile.behance,'Bē'],['Website',profile.website,'↗'],['Call',profile.phone?`tel:${profile.phone}`:'','☎'],['WhatsApp',profile.whatsapp?`https://wa.me/${profile.whatsapp.replace(/\D/g,'')}`:'','◉']].filter(x=>x[1]);
+ const links=[['Email',profile.email?`mailto:${profile.email}`:'','email'],['Facebook',profile.facebook,'facebook'],['Instagram',profile.instagram,'instagram'],['LinkedIn',profile.linkedin,'linkedin'],['Behance',profile.behance,'behance'],['Website',profile.website,'website'],['Call',profile.phone?`tel:${profile.phone}`:'','call'],['WhatsApp',profile.whatsapp?`https://wa.me/${profile.whatsapp.replace(/\D/g,'')}`:'','whatsapp']].filter(x=>x[1]);
  const url=window.location.href;const qr=`https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=${encodeURIComponent(url)}`;
  const vcard=`BEGIN:VCARD\nVERSION:3.0\nFN:${fullName}\nTITLE:${profile.designation||''}\nORG:Innovation Media\nTEL:${profile.phone||''}\nEMAIL:${profile.email||''}\nURL:${url}\nEND:VCARD`;
  return <main className="im-public-vcard">
@@ -961,7 +961,7 @@ function PublicEmployeeProfile(){
    <div className="im-vcard-art-employee-label">Employee ID</div>
    <div className="im-vcard-art-employee-id">{profile.employee_code||'—'}</div>
   </section>
-  {links.length>0&&<nav className="im-vcard-social">{links.map(([label,href,mark])=><a href={href} key={label} target={href.startsWith('http')?'_blank':undefined} rel="noreferrer"><b>{mark}</b><span>{label}</span></a>)}</nav>}
+  {links.length>0&&<nav className="im-vcard-social">{links.map(([label,href,mark])=><a href={href} key={label} target={href.startsWith('http')?'_blank':undefined} rel="noreferrer"><b><VCardSocialIcon type={mark}/></b><span>{label}</span></a>)}</nav>}
   {profile.bio&&<section className="im-vcard-about"><span>ABOUT ME</span><p>{profile.bio}</p></section>}
   <section className="im-vcard-details"><h2>Employee Information</h2><div className="im-vcard-detail-grid">{[['Employee ID',profile.employee_code],['Designation',profile.designation],['Department',profile.department],['Blood Group',profile.blood_group],['Contact',profile.phone],['Email',profile.email],['Joining Date',profile.joining_date],['Date of Birth',profile.date_of_birth]].filter(x=>x[1]).map(([k,v])=><div key={k}><small>{k}</small><b>{v}</b></div>)}</div></section>
   <section className="im-vcard-actions"><div className="im-vcard-qr"><img src={qr} alt="Scan to open employee profile"/><small>SCAN TO VIEW PROFILE</small></div><div className="im-vcard-action-buttons"><button onClick={()=>navigator.share?.({title:fullName+' · Innovation Media',url})}>↗ Share Profile</button><a href={`data:text/vcard;charset=utf-8,${encodeURIComponent(vcard)}`} download={`${profile.slug}.vcf`}>↓ Save Contact</a></div></section>
