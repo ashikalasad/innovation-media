@@ -2216,3 +2216,23 @@ html, body, #root {
     margin: 0 !important;
   }
 }
+
+
+/* Dashboard spacing refinement: tighter vertical rhythm. */
+@media (min-width: 761px) {
+  .app .content > .dashboard-overview-row {
+    margin-bottom: 10px !important;
+  }
+
+  .app .content > .dashboard-v2 {
+    gap: 10px !important;
+    row-gap: 10px !important;
+  }
+
+  .app .content > .dashboard-v2 > .dashboard-stats,
+  .app .content > .dashboard-v2 > .dashboard-analytics-grid,
+  .app .content > .dashboard-v2 > .dashboard-lower-grid {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+  }
+}
