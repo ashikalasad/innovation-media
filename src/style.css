@@ -2379,3 +2379,11 @@ html, body, #root {
     margin-bottom: 12px !important;
   }
 }
+
+
+/* FINAL TARGETED FIX: clear vertical space between Week Strip and KPI cards only. */
+@media (min-width: 701px) {
+  body .app .main .content .dashboard-v2 > .dashboard-stats {
+    margin-top: 18px !important;
+  }
+}
