@@ -2187,3 +2187,32 @@ html, body, #root {
     margin-bottom: 0 !important;
   }
 }
+
+
+/* Final dashboard refinement:
+   - Keep the requested 18px vertical rhythm.
+   - Five KPI cards must fill the full available row (no unused sixth column).
+   Scoped to desktop Dashboard only. */
+@media (min-width: 1101px) {
+  .app .content > .dashboard-overview-row {
+    margin-bottom: 18px !important;
+  }
+
+  .app .content > .dashboard-v2 {
+    gap: 18px !important;
+    row-gap: 18px !important;
+  }
+
+  .app .content > .dashboard-v2 > .dashboard-stats {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    gap: 14px !important;
+  }
+
+  .app .content > .dashboard-v2 > .dashboard-analytics-grid {
+    margin: 0 !important;
+  }
+}
