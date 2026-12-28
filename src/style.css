@@ -2371,3 +2371,11 @@ html, body, #root {
     margin-bottom: 0 !important;
   }
 }
+
+
+/* Targeted fix: add breathing room specifically below the dashboard week calendar. */
+@media (min-width: 701px) {
+  .app .content .dashboard-v2 > .dashboard-overview-row {
+    margin-bottom: 12px !important;
+  }
+}
