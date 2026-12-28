@@ -2414,3 +2414,27 @@ html, body, #root {
     margin-bottom: 0 !important;
   }
 }
+
+
+/* FINAL: one identical 14px rhythm across dashboard sections. */
+@media (min-width: 701px) {
+  .app .main .content:has(.dashboard-overview-row) {
+    padding-top: 14px !important;
+  }
+  .app .main .content > .dashboard-overview-row {
+    margin: 0 !important;
+  }
+  .app .main .content > .dashboard-v2 {
+    margin-top: 14px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 14px !important;
+    row-gap: 14px !important;
+  }
+  .app .main .content > .dashboard-v2 > .dashboard-stats,
+  .app .main .content > .dashboard-v2 > .dashboard-analytics-grid,
+  .app .main .content > .dashboard-v2 > .dashboard-lower-grid {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+  }
+}
