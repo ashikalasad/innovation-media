@@ -2438,3 +2438,32 @@ html, body, #root {
     margin-bottom: 0 !important;
   }
 }
+
+
+/* ACTUAL DOM FIX — equal 18px dashboard section spacing.
+   The overview row is a sibling of dashboard-v2, not its child. */
+@media (min-width: 701px) {
+  .app > .main > .content:has(> .dashboard-overview-row) {
+    padding-top: 18px !important;
+  }
+
+  .app > .main > .content > .dashboard-overview-row {
+    margin-top: 0 !important;
+    margin-bottom: 18px !important;
+  }
+
+  .app > .main > .content > .dashboard-v2 {
+    margin-top: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 18px !important;
+    row-gap: 18px !important;
+  }
+
+  .app > .main > .content > .dashboard-v2 > .dashboard-stats,
+  .app > .main > .content > .dashboard-v2 > .dashboard-analytics-grid,
+  .app > .main > .content > .dashboard-v2 > .dashboard-lower-grid {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+  }
+}
