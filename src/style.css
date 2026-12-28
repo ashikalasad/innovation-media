@@ -2387,3 +2387,30 @@ html, body, #root {
     margin-top: 18px !important;
   }
 }
+
+
+
+/* FINAL UNIFORM DASHBOARD RHYTHM
+   Equal 12px separation: topbar/content to overview, overview to KPI cards,
+   and KPI cards to analytics. No card dimensions or dashboard features changed. */
+@media (min-width: 701px) {
+  .app .main .content:has(.dashboard-overview-row) {
+    padding-top: 12px !important;
+  }
+  .app .main .content > .dashboard-overview-row {
+    margin-top: 0 !important;
+    margin-bottom: 12px !important;
+  }
+  .app .main .content > .dashboard-v2 {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+    row-gap: 12px !important;
+  }
+  .app .main .content > .dashboard-v2 > .dashboard-stats,
+  .app .main .content > .dashboard-v2 > .dashboard-analytics-grid,
+  .app .main .content > .dashboard-v2 > .dashboard-lower-grid {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+  }
+}
