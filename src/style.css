@@ -2467,3 +2467,36 @@ html, body, #root {
     margin-bottom: 0 !important;
   }
 }
+
+
+/* ROOT-CAUSE FIX: unify dashboard vertical spacing using the actual DOM.
+   Reference = .content top padding (22px). Reset stacked margins that were
+   making Overview -> Stats larger than the other gaps. */
+@media (min-width: 701px) {
+  .app .content:has(> .dashboard-overview-row) {
+    padding-top: 22px !important;
+  }
+
+  .app .content > .dashboard-overview-row {
+    margin-top: 0 !important;
+    margin-bottom: 22px !important;
+  }
+
+  .app .content > .dashboard-v2 {
+    margin-top: 0 !important;
+    gap: 22px !important;
+    row-gap: 22px !important;
+  }
+
+  .app .content > .dashboard-v2 > .dashboard-stats,
+  .app .content > .dashboard-v2 > .stats.dashboard-stats {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+  }
+
+  .app .content > .dashboard-v2 > .dashboard-analytics-grid,
+  .app .content > .dashboard-v2 > .dashboard-lower-grid {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+  }
+}
