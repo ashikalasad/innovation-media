@@ -2371,3 +2371,26 @@ html, body, #root {
     margin-bottom: 0 !important;
   }
 }
+
+
+/* ROOT-CAUSE FIX — Dashboard vertical rhythm only.
+   The overview row is a sibling of .dashboard-v2 inside .content,
+   not a child of .dashboard-v2. Override its own 20px margin directly.
+   Keep the internal KPI-to-analytics stack gap equal and compact. */
+@media (min-width: 701px) {
+  .app .content > .dashboard-overview-row {
+    margin-bottom: 8px !important;
+  }
+
+  .app .content > .dashboard-v2 {
+    gap: 8px !important;
+    row-gap: 8px !important;
+  }
+
+  .app .content > .dashboard-v2 > .dashboard-stats,
+  .app .content > .dashboard-v2 > .dashboard-analytics-grid,
+  .app .content > .dashboard-v2 > .dashboard-lower-grid {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+  }
+}
